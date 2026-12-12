@@ -11,8 +11,9 @@ import { otpContactLimiter, otpDailyLimiter, otpIpLimiter, verifyLimiter } from 
 import { email, parse, phone, verifyBody } from "../lib/validate.js";
 
 const r = Router();
-// Demo mode (any 6 digits log in) needs OTP_DEMO=true AND NODE_ENV=development; with a database that isn't local it
-// applies only to the contacts in OTP_DEMO_CONTACTS (lib/demo.js). server.js refuses to start in any other case (S1, A1).
+// Demo mode (any 6 digits log in) needs OTP_DEMO=true: for everyone only with NODE_ENV=development and a local database;
+// with a database that isn't local, only for the contacts in OTP_DEMO_CONTACTS (lib/demo.js). Otherwise server.js refuses
+// to start (S1, A1).
 const OTP_TTL = 5 * 60 * 1000;
 // Wrong guesses per live code window (carried over on resend); with the send caps (3 per 10 min, 10 per day, after the
 // captcha) that is at most ~50 guesses a day per number. No longer lock: it would mostly let attackers lock users out.

@@ -4,7 +4,7 @@ import { connectDB, pool } from "./lib/db.js";
 import { HttpError, allowedMethods, errorHandler, session } from "./lib/http.js";
 import { captchaEnabled, captchaHostsLocalOnly, captchaTestKey } from "./lib/captcha.js";
 import { apiLimiter } from "./lib/limits.js";
-import { demoConfigProblem, demoContactCount, demoRestricted } from "./lib/demo.js";
+import { demoConfigProblem, demoContactCount, demoNeedsDevelopment, demoRestricted } from "./lib/demo.js";
 import activity from "./routes/activity.js";
 import auth from "./routes/auth.js";
 import documents from "./routes/documents.js";
@@ -67,9 +67,10 @@ app.use("/api", (req, res, next) => {
 
 app.use(errorHandler); // logs 5xx without any request or query values (A3)
 
-// Fail closed (S1): demo login lets anyone into any account, so it only runs under NODE_ENV=development (`npm run dev`).
-if (process.env.OTP_DEMO === "true" && process.env.NODE_ENV !== "development") {
-  console.error("Refusing to start: OTP_DEMO=true is only allowed with NODE_ENV=development (npm run dev). Set OTP_DEMO=false.");
+// Fail closed (S1): open demo login lets anyone into any account, so with a local database it only runs under
+// NODE_ENV=development (`npm run dev`). With any other database it is limited to OTP_DEMO_CONTACTS (below), in any NODE_ENV.
+if (demoNeedsDevelopment) {
+  console.error("Refusing to start: OTP_DEMO=true is only allowed with NODE_ENV=development (npm run dev), or — with a database that isn't local — for the contacts in OTP_DEMO_CONTACTS. Set OTP_DEMO=false.");
   process.exit(1);
 }
 // …and with a database that isn't on this computer, only for the internal test contacts in OTP_DEMO_CONTACTS (A1):

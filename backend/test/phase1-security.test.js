@@ -76,6 +76,38 @@ test("A1: a remote database with a valid OTP_DEMO_CONTACTS passes the check in r
   assert.match(r.out, /Could not start — PostgreSQL error/);
   assert.doesNotMatch(r.out, /9876504001|demo\.tester/i, "allowlisted contacts printed");
 });
+// C4: allowlisted demo login doesn't need NODE_ENV=development, so production keeps its captcha/CORS startup checks.
+const PROD = { NODE_ENV: "production", OTP_DEMO: "true", TURNSTILE_SECRET_KEY: "0x-real-looking-secret", CORS_ORIGIN: "https://avodahloans.example" };
+test("C4: NODE_ENV=production with a remote database and a valid OTP_DEMO_CONTACTS starts in restricted demo mode", async () => {
+  const r = await runServer({ ...PROD, DATABASE_URL: REMOTE_DB, OTP_DEMO_CONTACTS: "9876504001, Demo.Tester@Example.com" });
+  assert.equal(r?.code, 1); // .invalid can't be reached
+  assert.doesNotMatch(r.out, /Refusing to start/);
+  assert.match(r.out, /Demo login is limited to the 2 contact\(s\) in OTP_DEMO_CONTACTS/);
+  assert.match(r.out, /Could not start — PostgreSQL error/);
+  assert.doesNotMatch(r.out, /9876504001|demo\.tester/i);
+});
+test("C4: NODE_ENV=production with demo login still enforces the real captcha secret and CORS_ORIGIN", async () => {
+  const noSecret = await runServer({ ...PROD, TURNSTILE_SECRET_KEY: "", DATABASE_URL: REMOTE_DB, OTP_DEMO_CONTACTS: "9876504001" });
+  assert.equal(noSecret?.code, 1);
+  assert.match(noSecret.out, /you need your real TURNSTILE_SECRET_KEY/);
+  const testKey = await runServer({ ...PROD, TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA", DATABASE_URL: REMOTE_DB, OTP_DEMO_CONTACTS: "9876504001" });
+  assert.match(testKey.out, /you need your real TURNSTILE_SECRET_KEY/);
+  const localCors = await runServer({ ...PROD, CORS_ORIGIN: "http://localhost:5173", DATABASE_URL: REMOTE_DB, OTP_DEMO_CONTACTS: "9876504001" });
+  assert.match(localCors.out, /set CORS_ORIGIN to your site's origins/);
+});
+test("C4: NODE_ENV=production with a remote database but no or an invalid OTP_DEMO_CONTACTS still refuses to start", async () => {
+  for (const list of [undefined, "", "98765"]) {
+    const r = await runServer({ ...PROD, DATABASE_URL: REMOTE_DB, ...(list !== undefined && { OTP_DEMO_CONTACTS: list }) });
+    assert.equal(r?.code, 1, String(list));
+    assert.match(r.out, DEMO_REFUSED, String(list));
+    noSecrets(r.out);
+  }
+});
+test("C4: open demo login (a local database) still needs NODE_ENV=development, even with an allowlist", async () => {
+  const r = await runServer({ ...PROD, DATABASE_URL: NO_DB, OTP_DEMO_CONTACTS: "9876504001" });
+  assert.equal(r?.code, 1);
+  assert.match(r.out, /OTP_DEMO=true is only allowed with NODE_ENV=development/);
+});
 test("A1: OTP_DEMO=true with a local database passes the check (and only fails on connecting)", async () => {
   const r = await runServer({ DATABASE_URL: NO_DB, OTP_DEMO: "true", NODE_ENV: "development" });
   assert.equal(r?.code, 1);
