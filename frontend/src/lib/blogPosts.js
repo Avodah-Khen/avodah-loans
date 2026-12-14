@@ -1,0 +1,106 @@
+// Blog articles, rendered by pages/BlogPost.jsx at /blog/<slug>. Figures are worked examples, not offers.
+
+export const BLOG_POSTS = [
+  {
+    slug: "how-emi-is-calculated",
+    category: "EMI & repayment",
+    icon: "Calculator",
+    title: "How your EMI is calculated",
+    excerpt: "The EMI formula, why early EMIs are mostly interest, and how tenure changes what you pay overall.",
+    minutes: 3,
+    tool: { label: "Try the EMI calculator", to: "/emi-calculator" },
+    body: [
+      { p: "An EMI (equated monthly instalment) is the fixed amount you pay every month until the loan is repaid. Each EMI has two parts: interest on what you still owe, and a repayment of the principal." },
+      { h: "The formula", p: "EMI = P × r × (1+r)ⁿ / ((1+r)ⁿ − 1), where P is the loan amount, r is the monthly interest rate (annual rate ÷ 12 ÷ 100) and n is the number of monthly instalments." },
+      { h: "A worked example", p: "For a ₹50 lakh home loan at 8.5% a year over 20 years, the EMI is ₹43,391. Over 240 months you pay about ₹1.04 crore in total — ₹50 lakh of principal and about ₹54.1 lakh of interest." },
+      { h: "Why early EMIs are mostly interest", p: "Interest is charged on the outstanding balance, which is highest at the start. In the example above, the first EMI of ₹43,391 is about ₹35,417 interest and only ₹7,974 principal. As the balance falls, more of each EMI goes to principal." },
+      { h: "Tenure: lower EMI vs total cost", list: ["15 years: EMI ₹49,237, total interest about ₹38.6 lakh", "20 years: EMI ₹43,391, total interest about ₹54.1 lakh", "25 years: EMI ₹40,261, total interest about ₹70.8 lakh"] },
+      { p: "A longer tenure makes each EMI smaller but costs much more overall. Pick the shortest tenure whose EMI you can comfortably afford — most lenders like total EMIs to stay within about half of your monthly income." },
+    ],
+  },
+  {
+    slug: "credit-score-explained",
+    category: "Credit score",
+    icon: "Gauge",
+    title: "What your credit score means",
+    excerpt: "The score bands lenders use, what each one unlocks, and four habits that move your score up.",
+    minutes: 3,
+    tool: { label: "Explore score ranges", to: "/credit-score" },
+    body: [
+      { p: "Your credit score (often called your CIBIL score) is a number from 300 to 900 that sums up how you have handled credit. Lenders use it to decide whether to lend and at what rate." },
+      { h: "The bands", list: ["750–900 Excellent: the lowest rates and fastest approvals", "650–749 Good: most lenders will lend; push past 750 for better rates", "550–649 Fair: some NBFCs will lend, usually at higher rates", "300–549 Poor: most lenders decline; focus on clearing dues first"] },
+      { h: "What moves your score", list: ["Payment history: every EMI and card bill paid on time", "Credit utilisation: keep card spends under about 30% of the limit", "Credit enquiries: many loan applications in a short time pull it down", "Credit age and mix: a long, steady history with different types of credit helps"] },
+      { h: "Soft vs hard checks", p: "Checking your own score, or checking eligibility on AvodahLoans, is a soft enquiry and does not affect your score. A hard enquiry happens when a lender assesses a formal application." },
+    ],
+  },
+  {
+    slug: "loan-documents-checklist",
+    category: "Applying",
+    icon: "FileText",
+    title: "Documents you’ll need for a loan",
+    excerpt: "The standard checklist for salaried and self-employed applicants, so your application isn’t held up.",
+    minutes: 2,
+    tool: { label: "Upload documents in your dashboard", to: "/dashboard?tab=documents" },
+    body: [
+      { p: "Most delays in loan approval come from missing or unclear documents. Keep these ready before you apply — exact requirements vary by lender and loan type." },
+      { h: "If you are salaried", list: ["PAN card and Aadhaar", "Last 3 months’ salary slips", "Last 6 months’ bank statement (salary account)", "Form 16 or latest income tax return"] },
+      { h: "If you are self-employed", list: ["PAN card and Aadhaar", "Last 2 years’ ITR with computation of income", "Last 12 months’ bank statement", "Business proof: GST registration, Udyam certificate or shop registration"] },
+      { h: "Extra for home loans and loans against property", list: ["Sale agreement or allotment letter", "Title documents and approved building plan", "Property tax receipts and NOC from the society or builder"] },
+      { h: "Tips", p: "Upload clear, complete scans — all four corners visible. Use the same name spelling across documents, and keep the originals handy for the lender’s verification." },
+    ],
+  },
+  {
+    slug: "how-to-compare-lenders",
+    category: "Choosing a loan",
+    icon: "Scale",
+    title: "Comparing lenders the right way",
+    excerpt: "Look beyond the headline rate: processing fees, maximum tenure, prepayment terms and approval chances.",
+    minutes: 3,
+    tool: { label: "Compare banks & lenders", to: "/lenders" },
+    body: [
+      { p: "The lowest advertised rate is not always the cheapest loan. Compare these five things side by side before you choose." },
+      { h: "1. The rate you’ll actually get", p: "Advertised rates are “starting from” rates for the best profiles. Your rate depends on your credit score, income and employer. Also check whether it is fixed or floating." },
+      { h: "2. Processing fee and charges", p: "A fee of 1% on a ₹50 lakh loan is ₹50,000. Add it to the interest cost when comparing offers." },
+      { h: "3. Maximum amount and tenure", p: "A longer maximum tenure lowers the EMI and can help you qualify, but raises total interest." },
+      { h: "4. Prepayment terms", p: "Floating-rate loans to individuals usually carry no prepayment charge; fixed-rate loans may. If you expect bonuses or windfalls, this matters." },
+      { h: "5. Your approval chances", p: "Lenders usually want your total EMIs within about 50% of your monthly income. AvodahLoans flags offers where the EMI looks too high for your income, so you apply where you are likely to be approved." },
+    ],
+  },
+  {
+    slug: "should-you-prepay-your-loan",
+    category: "EMI & repayment",
+    icon: "RotateCcw",
+    title: "Should you prepay your loan?",
+    excerpt: "When prepaying saves the most interest, and why floating-rate loans usually have no prepayment penalty.",
+    minutes: 3,
+    tool: { label: "See your repayment schedule", to: "/emi-calculator" },
+    body: [
+      { p: "Prepaying means paying more than your EMI towards the principal. Because interest is charged on the outstanding balance, every rupee you prepay stops attracting interest for the rest of the loan." },
+      { h: "Earlier saves more", p: "On a ₹50 lakh, 20-year loan at 8.5%, prepaying just ₹2 lakh after the first year — and keeping the same EMI — finishes the loan about 21 months early and saves roughly ₹7.3 lakh of interest." },
+      { h: "Reduce EMI or tenure?", p: "Most lenders let you choose. Keeping the EMI and cutting the tenure saves the most interest; lowering the EMI eases your monthly budget instead." },
+      { h: "Charges", p: "Under RBI rules, banks and NBFCs do not charge prepayment or foreclosure penalties on floating-rate term loans taken by individuals for non-business purposes. Fixed-rate loans and business loans may carry a charge, often 2–4% — check your loan agreement." },
+      { h: "When not to prepay", list: ["If it would empty your emergency fund", "If you have costlier debt, such as a credit card balance — clear that first", "If you would lose a tax benefit worth more than the interest saved"] },
+    ],
+  },
+  {
+    slug: "getting-the-best-loan-offer",
+    category: "Choosing a loan",
+    icon: "Search",
+    title: "Getting the best loan offer",
+    excerpt: "Check eligibility with a soft check first, compare several offers, then apply to the one that fits.",
+    minutes: 2,
+    tool: { label: "Search a loan", to: "/search" },
+    body: [
+      { p: "A few simple steps can get you a lower rate and a faster approval — without hurting your credit score." },
+      { h: "1. Check your credit score", p: "Know where you stand. If it is below 750, a few months of on-time payments and lower card usage can unlock better rates." },
+      { h: "2. Check eligibility before applying", p: "Use a soft check to see what you qualify for. It does not affect your score, unlike several formal applications in a short time." },
+      { h: "3. Compare several offers", p: "Look at the rate, EMI, processing fee and prepayment terms together — not just the headline rate." },
+      { h: "4. Apply where you’re likely to be approved", p: "Pick an offer where your total EMIs stay within about half of your income, and keep your documents ready to avoid delays." },
+      { h: "5. Read the agreement", p: "Before signing, confirm the final rate, fees, tenure and any charges in the lender’s sanction letter and loan agreement." },
+    ],
+  },
+];
+
+export const BLOG_CATEGORIES = ["Choosing a loan", "EMI & repayment", "Credit score", "Applying"];
+
+export const postBySlug = (slug) => BLOG_POSTS.find((p) => p.slug === slug);

@@ -40,7 +40,7 @@ export function Accordion({ items, initial = 0, idPrefix = "faq" }) {
 export default function Faq() {
   return (
     <section id="faq" className="py-8 sm:py-10">
-      <div className="container-x grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+      <div className="container-x grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="lg:sticky lg:top-32 lg:self-start">
           <SectionHeading eyebrow="FAQ" title="Questions, answered." sub="Everything you need to know about eligibility, documents and approval." reveal={false} />
           <div className="mt-6 rounded-2xl bg-brand-50 p-5">

@@ -13,6 +13,11 @@ const Support = lazy(() => import("./pages/Support"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Lenders = lazy(() => import("./pages/Lenders"));
 const LenderDetail = lazy(() => import("./pages/LenderDetail"));
+const Info = lazy(() => import("./pages/Info"));
+const BlogPost = lazy(() => import("./pages/BlogPost"));
+const Blog = lazy(() => import("./pages/Blog"));
+const Careers = lazy(() => import("./pages/Careers"));
+const INFO_PAGES = ["about", "terms", "privacy", "disclaimer", "grievance"];
 
 /** Generic scroll reveals for a page: [data-reveal] fades up, [data-stagger] cascades its children. */
 function Reveals({ children }) {
@@ -141,6 +146,10 @@ export default function App() {
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="lenders" element={<Lenders />} />
         <Route path="lenders/:id" element={<LenderDetail />} />
+        {INFO_PAGES.map((slug) => <Route key={slug} path={slug} element={<Info slug={slug} />} />)}
+        <Route path="blog" element={<Blog />} />
+        <Route path="blog/:slug" element={<BlogPost />} />
+        <Route path="careers" element={<Careers />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

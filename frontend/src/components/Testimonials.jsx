@@ -11,7 +11,7 @@ export default function Testimonials() {
           sub="People who secured their dream home, grew their business and planned their future."
           reveal={false}
         />
-        <ul className="mt-8 grid gap-4 md:grid-cols-3">
+        <ul className="mt-6 grid gap-4 md:grid-cols-3">
           {TESTIMONIALS.map((t, i) => (
             <li key={t.name} className={`testi-card relative flex flex-col rounded-2xl p-5 ${i === 1 ? "bg-brand-700 text-white" : "bg-white"}`}>
               <Icon name="Quote" size={28} className={`${i === 1 ? "text-flame-400" : "text-brand-200"}`} />

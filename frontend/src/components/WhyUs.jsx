@@ -12,19 +12,19 @@ export default function WhyUs() {
           sub="Technology, transparency and trust — to get you the best deal every time."
           reveal={false}
         />
-        <ul className="why-grid mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="why-grid mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {WHY_ITEMS.map((w, i) => (
-            <li key={w.title} className="why-card group rounded-3xl border border-line bg-paper p-7 transition-colors duration-300 hover:border-brand-200 hover:bg-brand-50">
+            <li key={w.title} className="why-card group rounded-2xl border border-line bg-paper p-5 transition-colors duration-300 hover:border-brand-200 hover:bg-brand-50">
               <div className="flex items-start justify-between">
-                <span className="grid size-14 place-items-center rounded-2xl bg-brand-700 text-flame-400">
-                  <Icon name={w.icon} size={26} />
+                <span className="grid size-11 place-items-center rounded-xl bg-brand-700 text-flame-400">
+                  <Icon name={w.icon} size={22} />
                 </span>
-                <span className="font-display text-5xl font-extrabold text-brand-100 transition-colors group-hover:text-brand-200" aria-hidden="true">
+                <span className="font-display text-4xl font-extrabold text-brand-100 transition-colors group-hover:text-brand-200" aria-hidden="true">
                   0{i + 1}
                 </span>
               </div>
-              <h3 className="mt-10 text-xl font-bold">{w.title}</h3>
-              <p className="mt-2 text-muted">{w.desc}</p>
+              <h3 className="mt-4 text-lg font-bold">{w.title}</h3>
+              <p className="mt-1 text-[15px] leading-relaxed text-muted">{w.desc}</p>
             </li>
           ))}
         </ul>

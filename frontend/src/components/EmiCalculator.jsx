@@ -1,33 +1,53 @@
-import { useId, useRef, useState } from "react";
-import { emi, formatINR, formatShort } from "../lib/emi";
+import { useId, useState } from "react";
 import { Link } from "react-router-dom";
-import { gsap, useGSAP, prefersReducedMotion } from "../lib/motion";
-import { Icon, SectionHeading } from "./ui";
+import { emi, formatINR, formatShort } from "../lib/emi";
+import { LOAN_TYPES } from "../lib/loans";
+import { EMI_LIMITS, clamp, useEmiInputs } from "../lib/emiInputs";
+import { Icon } from "./ui";
 
-function Slider({ label, value, min, max, step, onChange, display, minLabel, maxLabel }) {
+const inr = new Intl.NumberFormat("en-IN");
+
+/** Slider + exact-value box for one input. The box accepts typing and clamps to the limits on blur. */
+function Field({ label, value, onChange, limits, format, suffix, prefix, decimals = 0, minLabel, maxLabel }) {
   const id = useId();
-  const pct = ((value - min) / (max - min)) * 100;
+  const [draft, setDraft] = useState(null); // text while the box is being edited
+  const pct = ((value - limits.min) / (limits.max - limits.min)) * 100;
+  const commit = () => {
+    const n = parseFloat(String(draft).replace(/[^\d.]/g, ""));
+    if (!Number.isNaN(n)) onChange(clamp(decimals ? Number(n.toFixed(decimals)) : Math.round(n), limits));
+    setDraft(null);
+  };
   return (
     <div>
       <div className="flex items-center justify-between gap-4">
-        <label htmlFor={id} className="text-sm font-medium text-muted">{label}</label>
-        <output htmlFor={id} className="font-display text-base font-bold text-brand-700 tabular-nums">
-          {display(value)}
-        </output>
+        <label htmlFor={id} className="font-medium">{label}</label>
+        <div className="flex min-h-10 items-center rounded-xl border border-line bg-white px-3 focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-100">
+          {prefix && <span className="text-muted">{prefix}</span>}
+          <input
+            id={id}
+            inputMode="decimal"
+            value={draft ?? format(value)}
+            onFocus={() => setDraft(format(value))}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+            className="w-28 bg-transparent px-1 text-right font-display text-lg font-bold text-brand-700 tabular-nums outline-none"
+          />
+          {suffix && <span className="text-muted">{suffix}</span>}
+        </div>
       </div>
       <input
-        id={id}
         type="range"
-        min={min}
-        max={max}
-        step={step}
+        min={limits.min}
+        max={limits.max}
+        step={limits.step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        aria-valuetext={display(value)}
-        className="emi-range mt-2.5 w-full"
+        aria-label={`${label} slider`}
+        className="emi-range mt-2 w-full"
         style={{ "--pct": `${pct}%` }}
       />
-      <div className="mt-1 flex justify-between text-[11px] text-muted">
+      <div className="mt-1 flex justify-between text-xs text-muted">
         <span>{minLabel}</span>
         <span>{maxLabel}</span>
       </div>
@@ -35,118 +55,100 @@ function Slider({ label, value, min, max, step, onChange, display, minLabel, max
   );
 }
 
-const RING = 2 * Math.PI * 42; // circumference of the r=42 donut
+/** Loan-type chips that fill in typical values. */
+export function EmiPresets({ s, className = "" }) {
+  return (
+    <div className={`no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 ${className}`} role="radiogroup" aria-label="Start from a loan type">
+      <span className="hidden shrink-0 pr-1 text-sm font-semibold lg:inline" aria-hidden="true">Start from:</span>
+      {LOAN_TYPES.map((t) => (
+        <button key={t.id} type="button" role="radio" aria-checked={s.typeId === t.id} onClick={() => s.preset(t)} className="chip shrink-0">
+          <Icon name={t.icon} size={16} /> {t.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
-export default function EmiCalculator({ headingAs }) {
-  const [amount, setAmount] = useState(5_000_000);
-  const [rate, setRate] = useState(8.5);
-  const [years, setYears] = useState(20);
-
+/** Inputs card + result card. */
+export function EmiTool({ s }) {
+  const { amount, rate, years, type } = s;
   const months = years * 12;
   const monthly = emi(amount, rate, months);
   const total = monthly * months;
   const interest = total - amount;
-  const interestShare = interest / total;
-  const interestPct = Math.round(interestShare * 100);
-
-  const emiRef = useRef(null);
-  const shown = useRef({ v: monthly });
-
-  // Tween the headline EMI whenever inputs change.
-  useGSAP(
-    () => {
-      gsap.to(shown.current, {
-        v: monthly,
-        duration: prefersReducedMotion() ? 0 : 0.6,
-        ease: "power3.out",
-        overwrite: true,
-        onUpdate: () => {
-          if (emiRef.current) emiRef.current.textContent = formatINR(shown.current.v);
-        },
-      });
-    },
-    { dependencies: [monthly] }
-  );
+  const interestPct = Math.round((interest / total) * 100);
+  // Search only accepts amounts within the loan type's range, so hand over a valid one.
+  const offersHref = `/search?${new URLSearchParams({ type: s.typeId, amount: clamp(amount, type), tenure: years })}`;
 
   return (
-    <section id="emi" className="py-8 sm:py-10">
-      <div className="container-x grid gap-10 lg:grid-cols-[1fr_minmax(0,30rem)] lg:items-center lg:gap-16">
-        <div>
-          <SectionHeading
-            eyebrow="EMI calculator"
-            as={headingAs}
-            title="Know your EMI before you apply."
-            sub="Drag the sliders to see your monthly instalment and total interest instantly. Plan smarter, borrow confidently."
-          />
-          <ul className="mt-8 grid gap-3 text-muted" data-stagger>
-            {["Personal, home, business & Mudra loan EMIs", "Eligibility & prepayment planning", "FD, post-office FD, GST & NPS calculators"].map((t) => (
-              <li key={t} className="flex items-center gap-3">
-                <span className="grid size-6 place-items-center rounded-full bg-brand-100 text-brand-700"><Icon name="Check" size={14} strokeWidth={2.5} /></span>
-                {t}
-              </li>
-            ))}
-          </ul>
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.15fr_1fr]">
+      <div className="rounded-3xl border border-line bg-white p-5">
+        <h3 className="sr-only">Your loan</h3>
+        <div className="grid gap-3">
+          <Field label="Loan amount" value={amount} onChange={s.setAmount} limits={EMI_LIMITS.amount} format={(v) => inr.format(v)} prefix="₹" minLabel="₹50,000" maxLabel="₹5 Cr" />
+          <Field label="Interest rate (p.a.)" value={rate} onChange={s.setRate} limits={EMI_LIMITS.rate} format={(v) => v.toFixed(2)} suffix="%" decimals={2} minLabel="5%" maxLabel="24%" />
+          <Field label="Tenure" value={years} onChange={s.setYears} limits={EMI_LIMITS.years} format={(v) => String(v)} suffix="yrs" minLabel="1 yr" maxLabel="30 yrs" />
+        </div>
+      </div>
+
+      <div className="flex flex-col rounded-3xl bg-brand-900 p-5 text-white">
+        <p className="text-sm text-brand-200">Your monthly EMI</p>
+        <p className="mt-1 font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl" aria-live="polite">{formatINR(monthly)}</p>
+        <p className="mt-1 text-sm text-brand-200">for {years} year{years > 1 ? "s" : ""} ({months} payments) at {rate.toFixed(2)}% p.a.</p>
+
+        {/* Principal vs interest: one stacked bar, both parts labelled in text */}
+        <div className="mt-5">
+          <div className="flex h-4 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={`Of the total payable, principal is ${100 - interestPct}% and interest is ${interestPct}%`}>
+            <div className="rounded-l-full bg-brand-300" style={{ width: `${100 - interestPct}%` }} />
+            <div className="rounded-r-full bg-flame-400" style={{ width: `${interestPct}%` }} />
+          </div>
+          <dl className="mt-4 grid grid-cols-3 gap-4 text-sm">
+            <div>
+              <dt className="flex items-center gap-1.5 text-brand-200"><span className="size-2.5 rounded-full bg-brand-300" />Principal</dt>
+              <dd className="mt-1 text-lg font-semibold tabular-nums">{formatShort(amount)}</dd>
+              <dd className="text-xs text-brand-200">{100 - interestPct}% of total</dd>
+            </div>
+            <div>
+              <dt className="flex items-center gap-1.5 text-brand-200"><span className="size-2.5 rounded-full bg-flame-400" />Interest</dt>
+              <dd className="mt-1 text-lg font-semibold tabular-nums">{formatShort(interest)}</dd>
+              <dd className="text-xs text-brand-200">{interestPct}% of total</dd>
+            </div>
+            <div>
+              <dt className="text-brand-200">Total payable</dt>
+              <dd className="mt-1 text-lg font-semibold tabular-nums">{formatShort(total)}</dd>
+            </div>
+          </dl>
         </div>
 
-        <div className="w-full rounded-3xl border border-line bg-white p-2 shadow-[0_30px_60px_-40px_rgb(70_32_141/0.5)]" data-reveal>
-          <div className="grid gap-5 px-4 pt-4 pb-5 sm:px-5">
-            <Slider label="Loan amount" value={amount} min={100_000} max={20_000_000} step={100_000} onChange={setAmount} display={formatShort} minLabel="₹1 L" maxLabel="₹2 Cr" />
-            <Slider label="Interest rate (p.a.)" value={rate} min={6} max={20} step={0.05} onChange={setRate} display={(v) => `${v.toFixed(2)}%`} minLabel="6%" maxLabel="20%" />
-            <Slider label="Tenure" value={years} min={1} max={30} step={1} onChange={setYears} display={(v) => `${v} yr${v > 1 ? "s" : ""}`} minLabel="1 yr" maxLabel="30 yrs" />
+        <div className="mt-auto pt-4">
+          <Link to={offersHref} className="btn-accent w-full">
+            Compare {type.label.toLowerCase()} offers <Icon name="ArrowRight" size={16} />
+          </Link>
+          <p className="mt-3 text-center text-xs text-brand-200">See real rates from 50+ banks & NBFCs for this amount and tenure.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Home-page section: the same calculator as /emi-calculator, with a link to the full page. */
+export default function EmiCalculator() {
+  const s = useEmiInputs();
+  return (
+    <section id="emi" className="py-10 sm:py-12">
+      <div className="container-x">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="eyebrow">EMI calculator</p>
+            <h2 className="mt-2 text-2xl leading-tight font-extrabold sm:text-3xl">Know your EMI before you apply.</h2>
           </div>
-
-          <div className="rounded-[20px] bg-brand-900 p-5 text-white">
-            <div className="flex items-center gap-5">
-              {/* Donut: the full ring is the total payable, the orange arc is the interest share */}
-              <div className="relative size-24 shrink-0" role="img" aria-label={`Principal ${100 - interestPct}%, interest ${interestPct}% of total payable`}>
-                <svg viewBox="0 0 100 100" className="size-full -rotate-90">
-                  <circle cx="50" cy="50" r="42" fill="none" strokeWidth="12" className="stroke-brand-300" />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="42"
-                    fill="none"
-                    strokeWidth="12"
-                    strokeDasharray={RING}
-                    strokeDashoffset={RING * (1 - interestShare)}
-                    className="stroke-flame-400 transition-[stroke-dashoffset] duration-500 ease-out motion-reduce:transition-none"
-                  />
-                </svg>
-                <span className="absolute inset-0 grid place-items-center text-center leading-none" aria-hidden="true">
-                  <span>
-                    <span className="block font-display text-lg font-bold tabular-nums">{interestPct}%</span>
-                    <span className="text-[10px] text-brand-200">interest</span>
-                  </span>
-                </span>
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs text-brand-200">Your monthly EMI</p>
-                <p className="mt-0.5 font-display text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl">
-                  <span className="sr-only" aria-live="polite">{formatINR(monthly)} per month</span>
-                  <span ref={emiRef} aria-hidden="true">{formatINR(monthly)}</span>
-                </p>
-              </div>
-            </div>
-
-            <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-white/10 pt-4 text-xs">
-              <div>
-                <dt className="flex items-center gap-1.5 text-brand-200"><span className="size-2 rounded-full bg-brand-300" />Principal</dt>
-                <dd className="mt-1 text-sm font-semibold tabular-nums">{formatShort(amount)}</dd>
-              </div>
-              <div>
-                <dt className="flex items-center gap-1.5 text-brand-200"><span className="size-2 rounded-full bg-flame-400" />Interest</dt>
-                <dd className="mt-1 text-sm font-semibold tabular-nums">{formatShort(interest)}</dd>
-              </div>
-              <div>
-                <dt className="text-brand-200">Total payable</dt>
-                <dd className="mt-1 text-sm font-semibold tabular-nums">{formatShort(total)}</dd>
-              </div>
-            </dl>
-
-            <Link to="/search" className="btn-accent mt-5 w-full text-sm">
-              Get offers at this EMI <Icon name="ArrowRight" size={16} />
-            </Link>
-          </div>
+          <Link to="/emi-calculator" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline">
+            Full calculator with year-by-year repayment <Icon name="ArrowRight" size={15} />
+          </Link>
+        </div>
+        <EmiPresets s={s} className="mt-4" />
+        <div className="mt-3">
+          <EmiTool s={s} />
         </div>
       </div>
     </section>
