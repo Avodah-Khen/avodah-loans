@@ -1,7 +1,6 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { FAQS, telHref, useContact } from "../lib/content";
-import { gsap, useGSAP, MOTION_OK } from "../lib/motion";
 import { Accordion } from "../components/Faq";
 import { CallbackForm } from "../components/Cta";
 import { Icon } from "../components/ui";
@@ -24,12 +23,20 @@ const CATS = [
   { id: "account", label: "Account & login", icon: "User" },
   { id: "about", label: "About us", icon: "Info" },
 ];
+const countOf = (id) => (id === "all" ? ALL.length : ALL.filter((f) => f.cat === id).length);
 
+const QUICK = [
+  { icon: "FileText", t: "Track my application", d: "See the status of every loan you’ve applied for", to: "/dashboard?tab=applications" },
+  { icon: "Calculator", t: "EMI calculator", d: "Work out your monthly instalment", to: "/emi-calculator" },
+  { icon: "Gauge", t: "Check credit score", d: "Free, with no impact on your score", to: "/credit-score" },
+];
+
+// This page is deliberately static: no entrance, scroll or hover motion. `[&_*]:transition-none` also stops shared
+// components (accordion, buttons) from sliding or fading here.
 export default function Support() {
   const CONTACT = useContact();
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("all");
-  const root = useRef(null);
 
   const items = useMemo(() => {
     // Every word must appear, in any order (FSA-18): "home loan documents" finds "What documents are required for a home loan?".
@@ -37,95 +44,141 @@ export default function Support() {
     return ALL.filter((f) => (cat === "all" || f.cat === cat) && words.every((w) => (f.q + " " + f.a).toLowerCase().includes(w)));
   }, [q, cat]);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        // fromTo + clearProps: the cards lift on hover (CSS transform transition), which a plain from() could get stuck on.
-        gsap.fromTo(".sp-anim", { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.07, ease: "expo.out", clearProps: "transform" });
-      });
-      return () => mm.revert();
-    },
-    { scope: root }
-  );
+  const contactRows = [
+    { icon: "PhoneCall", label: "Call an advisor", value: CONTACT.phone, href: telHref(CONTACT.phone) },
+    { icon: "Mail", label: "Email us · reply within 1 working day", value: CONTACT.email, href: `mailto:${CONTACT.email}` },
+    { icon: "Clock", label: "Support hours", value: CONTACT.supportHours },
+  ];
 
   return (
-    <div ref={root}>
-      <section className="relative overflow-hidden bg-brand-900 pt-9 pb-14 text-white">
-        <div className="grain-grid pointer-events-none absolute inset-0 opacity-40" />
-        <div className="pointer-events-none absolute -top-24 right-0 size-96 rounded-full bg-brand-500/40 blur-[100px]" />
-        <div className="container-x relative text-center">
-          <p className="sp-anim eyebrow border-white/15 bg-white/5 text-flame-400"><Icon name="Headphones" size={14} /> Support & Help</p>
-          <h1 className="sp-anim mx-auto mt-5 max-w-2xl text-4xl leading-[1.05] font-extrabold sm:text-5xl">How can we help you today?</h1>
-          <div className="sp-anim relative mx-auto mt-8 max-w-2xl">
-            <Icon name="Search" size={22} className="absolute top-1/2 left-5 -translate-y-1/2 text-muted" />
-            <label htmlFor="help-search" className="sr-only">Search help articles</label>
-            <input
-              id="help-search"
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search e.g. ‘documents’, ‘CIBIL’, ‘prepay’"
-              className="min-h-16 w-full rounded-2xl bg-white pr-5 pl-14 text-lg text-ink shadow-2xl outline-none focus:ring-4 focus:ring-flame-400/50"
-            />
+    <div className="bg-paper [&_*]:transition-none">
+      {/* Header: search + direct contact side by side */}
+      <section className="border-b border-line bg-brand-50">
+        <div className="container-x grid gap-5 py-5 lg:grid-cols-[1.4fr_1fr] lg:items-center lg:py-6">
+          <div>
+            <h1 className="text-2xl leading-tight font-extrabold sm:text-3xl">How can we help?</h1>
+            <p className="mt-1 text-sm text-muted sm:text-base">Search our answers, browse by topic, or talk to a loan advisor — free.</p>
+            <div className="relative mt-3 max-w-xl">
+              <Icon name="Search" size={20} className="absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
+              <label htmlFor="help-search" className="sr-only">Search help articles</label>
+              <input
+                id="help-search"
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search e.g. ‘documents’, ‘CIBIL’, ‘prepay’"
+                className="min-h-12 w-full rounded-xl border border-line bg-white pr-4 pl-12 text-base text-ink outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
+              />
+            </div>
           </div>
+
+          <aside aria-labelledby="talk-title" className="rounded-2xl border border-line bg-white px-4 py-3">
+            <h2 id="talk-title" className="text-base font-bold">Talk to us</h2>
+            <ul className="mt-1 divide-y divide-line">
+              {contactRows.map((r) => {
+                const body = (
+                  <>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-100 text-brand-700"><Icon name={r.icon} size={16} /></span>
+                    <span className="min-w-0 leading-tight">
+                      <span className="block text-xs text-muted">{r.label}</span>
+                      <span className="block font-semibold break-all text-ink">{r.value}</span>
+                    </span>
+                  </>
+                );
+                return (
+                  <li key={r.label}>
+                    {r.href ? (
+                      <a href={r.href} className="flex min-h-11 items-center gap-3 rounded-xl py-1.5 hover:text-brand-700 [&:hover_span]:text-brand-700">{body}</a>
+                    ) : (
+                      <div className="flex min-h-11 items-center gap-3 py-1.5">{body}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </aside>
         </div>
       </section>
 
-      <section className="container-x relative -mt-14">
-        <ul className="grid gap-4 md:grid-cols-3">
-          {[
-            { icon: "PhoneCall", t: "Call an advisor", d: CONTACT.supportHours, href: telHref(CONTACT.phone), cta: CONTACT.phone },
-            { icon: "Mail", t: "Email us", d: "We reply within one working day", href: `mailto:${CONTACT.email}`, cta: CONTACT.email },
-            { icon: "Calculator", t: "Self-serve tools", d: "EMI and credit score calculators", to: "/emi-calculator", cta: "Open calculators" },
-          ].map((c) => {
-            const inner = (
-              <>
-                <span className="grid size-12 place-items-center rounded-2xl bg-brand-100 text-brand-700 transition-colors group-hover:bg-brand-700 group-hover:text-white"><Icon name={c.icon} size={22} /></span>
-                <span className="mt-5 block font-display text-xl font-bold">{c.t}</span>
-                <span className="text-sm text-muted">{c.d}</span>
-                <span className="mt-4 flex items-center gap-1.5 font-semibold break-all text-brand-700">{c.cta} <Icon name="ArrowRight" size={16} className="shrink-0 transition-transform group-hover:translate-x-1" /></span>
-              </>
-            );
-            const cls = "sp-anim group flex h-full flex-col rounded-3xl border border-line bg-white p-6 shadow-[0_20px_40px_-30px_rgb(36_16_82/0.5)] transition-transform hover:-translate-y-1";
-            return <li key={c.t}>{c.to ? <Link to={c.to} className={cls}>{inner}</Link> : <a href={c.href} className={cls}>{inner}</a>}</li>;
-          })}
+      {/* Topics + answers */}
+      <section className="container-x grid grid-cols-1 gap-6 py-5 lg:grid-cols-[240px_1fr]">
+        {/* Desktop: a full-height panel beside the answers; the topics stay pinned in view while the answers scroll. */}
+        <nav aria-label="Help topics" className="lg:rounded-2xl lg:border lg:border-line lg:bg-white lg:p-3">
+          <div className="lg:sticky lg:top-24">
+          <p className="mb-2 text-xs font-semibold tracking-widest text-muted uppercase">Topics</p>
+          <ul className="no-scrollbar flex gap-2 overflow-x-auto lg:grid lg:gap-1">
+            {CATS.map((c) => {
+              const on = cat === c.id;
+              return (
+                <li key={c.id} className="shrink-0">
+                  <button
+                    aria-pressed={on}
+                    onClick={() => setCat(c.id)}
+                    className={`flex min-h-10 w-full items-center gap-2.5 rounded-xl border px-3 text-left text-sm font-medium ${on ? "border-brand-700 bg-brand-700 text-white" : "border-line bg-white hover:border-brand-300"}`}
+                  >
+                    <Icon name={c.icon} size={18} />
+                    <span className="flex-1 whitespace-nowrap">{c.label}</span>
+                    <span className={`rounded-full px-2 text-xs tabular-nums ${on ? "bg-white/20" : "bg-brand-50 text-brand-700"}`}>{countOf(c.id)}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-4 hidden rounded-xl bg-brand-50 p-3 lg:block">
+            <p className="text-sm font-semibold">Can’t find your answer?</p>
+            <p className="mt-0.5 text-xs text-muted">A loan advisor can help — it’s free.</p>
+            <a href="#callback" className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline">
+              <Icon name="PhoneCall" size={15} /> Request a callback
+            </a>
+          </div>
+          </div>
+        </nav>
+
+        <div className="min-w-0">
+          <h2 className="text-xl font-bold" aria-live="polite">
+            {items.length ? `${items.length} answer${items.length > 1 ? "s" : ""}` : "No matching answers"}
+            {q && <span className="font-normal text-muted"> for “{q}”</span>}
+          </h2>
+          {items.length ? (
+            <div className="mt-2 rounded-2xl border border-line bg-white px-5">
+              <Accordion key={cat + q} items={items} idPrefix="help" />
+            </div>
+          ) : (
+            <div className="mt-2 rounded-2xl border border-dashed border-brand-200 bg-white p-8 text-center">
+              <p className="font-semibold">Nothing matched “{q}”.</p>
+              <p className="mt-1 text-muted">Try another word, pick a topic, or ask our team using the form below.</p>
+              <button onClick={() => { setQ(""); setCat("all"); }} className="btn-ghost mt-4 border-line">Show all answers</button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Quick links */}
+      <section className="container-x pb-5" aria-labelledby="quick-title">
+        <h2 id="quick-title" className="text-xl font-bold">Do it yourself</h2>
+        <ul className="mt-2 grid gap-3 md:grid-cols-3">
+          {QUICK.map((x) => (
+            <li key={x.t}>
+              <Link to={x.to} className="flex h-full items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 hover:border-brand-300">
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-100 text-brand-700"><Icon name={x.icon} size={18} /></span>
+                <span className="min-w-0 flex-1 leading-tight">
+                  <span className="block font-semibold">{x.t}</span>
+                  <span className="text-sm text-muted">{x.d}</span>
+                </span>
+                <Icon name="ChevronRight" size={18} className="shrink-0 text-brand-300" />
+              </Link>
+            </li>
+          ))}
         </ul>
       </section>
 
-      <section className="py-10">
-        <div className="container-x grid grid-cols-1 gap-8 lg:grid-cols-[260px_1fr]">
-          <nav aria-label="Help topics" className="lg:sticky lg:top-24 lg:self-start">
-            <ul className="no-scrollbar flex gap-2 overflow-x-auto lg:grid lg:gap-1">
-              {CATS.map((c) => (
-                <li key={c.id} className="shrink-0">
-                  <button aria-pressed={cat === c.id} onClick={() => setCat(c.id)} className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-4 text-left font-medium transition-colors ${cat === c.id ? "bg-brand-700 text-white" : "hover:bg-brand-50"}`}>
-                    <Icon name={c.icon} size={18} /> {c.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div>
-            <h2 className="text-3xl font-bold" aria-live="polite">
-              {items.length ? `${items.length} answer${items.length > 1 ? "s" : ""}` : "No matching answers"}
-              {q && <span className="font-normal text-muted"> for “{q}”</span>}
-            </h2>
-            {items.length ? (
-              <div className="mt-6"><Accordion key={cat + q} items={items} idPrefix="help" /></div>
-            ) : (
-              <p className="mt-4 text-muted">Try another word, or ask our team directly below.</p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section className="px-3 pb-12 sm:px-5">
-        <div className="mx-auto max-w-7xl rounded-[28px] bg-brand-800 p-6 text-white sm:p-9" data-reveal>
-          <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+      {/* Callback */}
+      <section id="callback" className="scroll-mt-24 px-3 pb-8 sm:px-5">
+        <div className="mx-auto max-w-7xl rounded-3xl bg-brand-800 p-5 text-white sm:p-6">
+          <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr] lg:items-center">
             <div>
-              <h2 className="text-3xl font-bold sm:text-3xl">Still need help?</h2>
-              <p className="mt-2 text-brand-200">Leave your number and a loan advisor will call you back — free.</p>
+              <h2 className="text-2xl font-bold">Still need help?</h2>
+              <p className="mt-1 text-brand-200">Leave your number and a loan advisor will call you back — free.</p>
             </div>
             <CallbackForm />
           </div>
