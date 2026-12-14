@@ -7,15 +7,15 @@ import { Icon, SplitWords } from "./ui";
 
 // One portrait photo per loan category, self-hosted in /public/hero/card (720×900 WebP).
 // `approved` drives the floating "… approved" card so it matches the photo.
-// Photos: all supplied by the client.
+// Photos: restored from feature/hero-and-search-redesign.
 const HERO = {
-  home: { src: "/hero/card/home.webp", alt: "Three generations of an Indian family holding up the keys outside their new home", approved: 4500000 },
-  lap: { src: "/hero/card/lap.webp", alt: "Smiling Indian couple receiving keys across a desk with their property documents", approved: 8000000 },
-  personal: { src: "/hero/card/personal.webp", alt: "Young woman on a sofa with her laptop, cheering with both fists raised", approved: 500000 },
-  education: { src: "/hero/card/education.webp", alt: "Graduate in cap and gown celebrating with her proud parents", approved: 2000000 },
-  gold: { src: "/hero/card/gold.webp", alt: "Smiling woman in a silk saree admiring a gold necklace shown to her at a jewellery store", approved: 250000 },
-  business: { src: "/hero/card/business.webp", alt: "Cheering shop owner holding a Business Growth sign at his grand opening", approved: 2500000 },
-  car: { src: "/hero/card/car.webp", alt: "Smiling family receiving the key to their new car, tied with a red bow, in the showroom", approved: 950000 },
+  home: { src: "/hero/card/home.webp", alt: "Modern dream villa with a private pool and lawn", approved: 4500000 },
+  lap: { src: "/hero/card/lap.webp", alt: "Premium residential and commercial towers", approved: 8000000 },
+  personal: { src: "/hero/card/personal.webp", alt: "Friends sitting together, enjoying a trip", approved: 500000 },
+  education: { src: "/hero/card/education.webp", alt: "Graduates throwing their caps outside a university", approved: 2000000 },
+  gold: { src: "/hero/card/gold.webp", alt: "Traditional gold necklace and earrings", approved: 250000 },
+  business: { src: "/hero/card/business.webp", alt: "Entrepreneur presenting to his team in a modern office", approved: 2500000 },
+  car: { src: "/hero/card/car.webp", alt: "Luxury car driving on an open road", approved: 950000 },
 };
 const ORDER = LOAN_TYPES.map((t) => t.id);
 const inrFull = new Intl.NumberFormat("en-IN");
@@ -228,14 +228,10 @@ export default function HomeHero() {
           .from(".hero-float", { y: 20, autoAlpha: 0, duration: 0.4, stagger: 0.06, ease: "power3.out" }, 0.2)
           .from(".hero-search", { y: 24, autoAlpha: 0, duration: 0.45 }, 0.15);
 
-        gsap.to(".hero-float-inner", { y: -8, duration: 2.4, yoyo: true, repeat: -1, ease: "sine.inOut", stagger: 0.6 });
-
         // Scroll parallax: each layer moves at its own speed
         const st = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
         gsap.to(".deck-layer", { y: 90, scale: 1.06, ease: "none", scrollTrigger: st });
         gsap.to(".deck-glow", { yPercent: 18, ease: "none", scrollTrigger: st });
-        gsap.to(".hero-float-a", { y: -200, ease: "none", scrollTrigger: st });
-        gsap.to(".hero-float-b", { y: -60, ease: "none", scrollTrigger: st });
         gsap.to(".hero-orb", { yPercent: 40, ease: "none", scrollTrigger: st });
       });
       return () => mm.revert();
@@ -243,7 +239,7 @@ export default function HomeHero() {
     { scope: root }
   );
 
-  // Mouse parallax: the deck tilts toward the pointer, the floating cards drift at different depths. The copy stays still.
+  // Mouse parallax: the deck tilts toward the pointer. The copy and floating cards stay still.
   const onMove = (e) => {
     if (e.pointerType !== "mouse" || prefersReducedMotion()) return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -251,11 +247,9 @@ export default function HomeHero() {
     const y = (e.clientY - r.top) / r.height - 0.5;
     const q = (sel, vars) => gsap.to(root.current.querySelector(sel), { duration: 0.5, ease: "power3.out", overwrite: "auto", ...vars });
     q(".deck-tilt", { rotateY: x * 9, rotateX: -y * 7 });
-    q(".hero-float-a .hero-float-shift", { x: x * 34, y: y * 24 });
-    q(".hero-float-b .hero-float-shift", { x: x * 22, y: y * 16 });
   };
   const onLeave = () => {
-    gsap.to(root.current.querySelectorAll(".deck-tilt, .hero-float-shift"), { x: 0, y: 0, rotateX: 0, rotateY: 0, duration: 0.6, ease: "power3.out" });
+    gsap.to(root.current.querySelectorAll(".deck-tilt"), { rotateX: 0, rotateY: 0, duration: 0.6, ease: "power3.out" });
   };
 
   return (
