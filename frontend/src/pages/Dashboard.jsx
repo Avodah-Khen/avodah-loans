@@ -10,15 +10,16 @@ import { gsap, useGSAP, MOTION_OK } from "../lib/motion";
 import { Icon, LenderLogo, LoanIcon } from "../components/ui";
 
 const TABS = [
-  { id: "overview", label: "Overview", icon: "LayoutDashboard" },
-  { id: "applications", label: "Applications", icon: "FileText" },
-  { id: "documents", label: "Documents", icon: "FileUp" },
-  { id: "saved", label: "Saved offers", icon: "Heart" },
-  { id: "searches", label: "Search history", icon: "History" },
-  { id: "requests", label: "Requests", icon: "Activity" },
-  { id: "employment", label: "Employment", icon: "Briefcase" },
-  { id: "profile", label: "Personal details", icon: "UserRound" },
+  { id: "overview", label: "Overview", icon: "LayoutDashboard", group: "My loans" },
+  { id: "applications", label: "Applications", icon: "FileText", group: "My loans" },
+  { id: "documents", label: "Documents", icon: "FileUp", group: "My loans" },
+  { id: "saved", label: "Saved offers", icon: "Heart", group: "Activity" },
+  { id: "searches", label: "Search history", icon: "History", group: "Activity" },
+  { id: "requests", label: "Requests", icon: "Activity", group: "Activity" },
+  { id: "employment", label: "Employment", icon: "Briefcase", group: "Account" },
+  { id: "profile", label: "Personal details", icon: "UserRound", group: "Account" },
 ];
+const TAB_GROUPS = [...new Set(TABS.map((t) => t.group))];
 
 const STAGES = ["Submitted", "Advisor call", "Documents", "Sanction", "Disbursal"];
 const BORROW_TYPES = ["home", "lap", "business", "car", "personal", "education"];
@@ -827,26 +828,54 @@ export default function Dashboard() {
 
         <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[230px_1fr]">
           {/* Nav */}
-          <nav aria-label="Dashboard sections" className="lg:sticky lg:top-24 lg:self-start">
-            <ul className="no-scrollbar flex gap-1 overflow-x-auto rounded-2xl border border-line bg-white p-1.5 lg:grid">
-              {TABS.map((t) => {
-                const count = { applications: a.applications.length, saved: a.saved.length, searches: a.searches.length }[t.id];
-                const dot = t.id === "employment" && !p.emp;
-                return (
-                  <li key={t.id} className="shrink-0">
-                    <button onClick={() => go(t.id)} aria-current={tab === t.id ? "page" : undefined} className={`flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition-colors ${tab === t.id ? "bg-brand-700 text-white" : "hover:bg-brand-50"}`}>
-                      <Icon name={t.icon} size={18} />
-                      <span className="flex-1 whitespace-nowrap">{t.label}</span>
-                      {count > 0 && <span className={`rounded-full px-2 text-xs tabular-nums ${tab === t.id ? "bg-white/20" : "bg-brand-50 text-brand-700"}`}>{count}</span>}
-                      {dot && <span className="size-2.5 rounded-full bg-brand-600 ring-4 ring-brand-100" aria-label="needs details" />}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            <button onClick={logout} className="mt-3 hidden min-h-10 w-full items-center gap-3 rounded-xl px-4 text-sm font-medium text-muted hover:bg-white hover:text-ink lg:flex">
-              <Icon name="LogOut" size={18} /> Log out
-            </button>
+          {/* Desktop: a full-height panel beside the content; the menu stays pinned in view while the content scrolls. */}
+          <nav aria-label="Dashboard sections" className="lg:rounded-2xl lg:border lg:border-line lg:bg-white lg:p-3">
+            <div className="lg:sticky lg:top-24">
+              {/* Mobile: one sideways-scrolling row of tabs (groups use display:contents). Desktop: grouped list. */}
+              <div className="no-scrollbar flex gap-1 overflow-x-auto rounded-2xl border border-line bg-white p-1.5 lg:block lg:overflow-visible lg:rounded-none lg:border-0 lg:p-0">
+                {TAB_GROUPS.map((g) => (
+                  <div key={g} className="contents lg:mb-4 lg:block">
+                    <p className="hidden px-3 pb-1.5 text-[11px] font-semibold tracking-[0.12em] text-muted uppercase lg:block">{g}</p>
+                    <ul className="contents lg:grid lg:gap-0.5">
+                      {TABS.filter((t) => t.group === g).map((t) => {
+                        const on = tab === t.id;
+                        const count = { applications: a.applications.length, saved: a.saved.length, searches: a.searches.length }[t.id];
+                        const dot = t.id === "employment" && !p.emp;
+                        return (
+                          <li key={t.id} className="shrink-0">
+                            <button
+                              onClick={() => go(t.id)}
+                              aria-current={on ? "page" : undefined}
+                              className={`relative flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors ${
+                                on
+                                  ? "bg-brand-50 font-semibold text-brand-800 lg:before:absolute lg:before:inset-y-2 lg:before:-left-3 lg:before:w-[3px] lg:before:rounded-r-full lg:before:bg-brand-700"
+                                  : "font-medium text-ink/80 hover:bg-paper hover:text-ink"
+                              }`}
+                            >
+                              <Icon name={t.icon} size={17} className={on ? "text-brand-700" : "text-muted"} />
+                              <span className="flex-1 whitespace-nowrap">{t.label}</span>
+                              {count > 0 && <span className={`min-w-6 rounded-md px-1.5 text-center text-xs font-semibold tabular-nums ${on ? "bg-brand-700 text-white" : "bg-paper text-muted ring-1 ring-line"}`}>{count}</span>}
+                              {dot && <span className="size-2 rounded-full bg-flame-500" aria-label="needs details" />}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden rounded-xl bg-brand-50 p-3 lg:block">
+                <p className="flex items-center gap-2 text-sm font-semibold"><Icon name="Headphones" size={16} className="text-brand-700" /> Need help?</p>
+                <p className="mt-0.5 text-xs text-muted">Our loan advisors can guide you — free.</p>
+                <Link to="/support" className="mt-2 inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
+                  Support & Help <Icon name="ArrowRight" size={14} />
+                </Link>
+              </div>
+              <button onClick={logout} className="mt-3 hidden min-h-10 w-full items-center gap-3 rounded-lg border-t border-line px-3 pt-3 text-sm font-medium text-muted hover:text-red-700 lg:flex">
+                <Icon name="LogOut" size={17} /> Log out
+              </button>
+            </div>
           </nav>
 
           <div className="min-w-0">

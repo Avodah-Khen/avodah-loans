@@ -85,14 +85,79 @@ function LoansMenu({ onNavigate }) {
   );
 }
 
+const ACCOUNT_LINKS = [
+  { to: "/dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+  { to: "/dashboard?tab=applications", label: "My applications", icon: "FileText", count: true },
+  { to: "/dashboard?tab=documents", label: "My documents", icon: "FileUp" },
+  { to: "/dashboard?tab=saved", label: "Saved offers", icon: "Heart" },
+  { to: "/dashboard?tab=searches", label: "Search history", icon: "History" },
+  { to: "/dashboard?tab=profile", label: "Personal details", icon: "UserRound" },
+];
+
+/** Logged-in users get this single account entry point (the dashboard already covers applications, so no separate button). */
+function AccountMenu({ label, apps }) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef(null);
+  const { logout } = useAuth();
+  const { key } = useLocation();
+
+  useEffect(() => setOpen(false), [key]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e) => !wrap.current?.contains(e.target) && setOpen(false);
+    const esc = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+  return (
+    <div ref={wrap} className="relative">
+      <button
+        aria-expanded={open}
+        aria-controls="account-menu"
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-50 px-3 text-sm font-medium text-brand-800 transition-colors hover:bg-brand-100"
+      >
+        <Icon name="UserRound" size={16} /> <span className="max-w-32 truncate">{label}</span>
+        {apps > 0 && (
+          <span className="grid min-w-5 place-items-center rounded-full bg-brand-700 px-1.5 text-xs font-bold text-white tabular-nums">
+            {apps}<span className="sr-only"> applications</span>
+          </span>
+        )}
+        <Icon name="ChevronDown" size={15} className={open ? "rotate-180" : ""} />
+      </button>
+      <div id="account-menu" hidden={!open} className="absolute top-full right-0 w-60 pt-2">
+        <ul className="rounded-2xl border border-line bg-white p-2 shadow-[0_30px_60px_-25px_rgb(36_16_82/0.35)]">
+          {ACCOUNT_LINKS.map((l) => (
+            <li key={l.to}>
+              <Link to={l.to} className="flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink hover:bg-brand-50">
+                <Icon name={l.icon} size={16} className="text-brand-700" /> <span className="flex-1">{l.label}</span>
+                {l.count && apps > 0 && <span className="rounded-full bg-brand-50 px-2 text-xs font-semibold text-brand-700 tabular-nums">{apps}</span>}
+              </Link>
+            </li>
+          ))}
+          <li className="mt-1 border-t border-line pt-1">
+            <button onClick={logout} className="flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-red-700 hover:bg-red-50">
+              <Icon name="LogOut" size={16} /> Log out
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 export default function Navbar() {
   const bar = useRef(null);
   const [open, setOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { applications } = useActivity();
   const { pathname, search, key } = useLocation();
-  const appsPath = "/dashboard?tab=applications";
-  const appsHref = user ? appsPath : `/login?next=${encodeURIComponent(appsPath)}`;
+  const appsHref = `/login?next=${encodeURIComponent("/dashboard?tab=applications")}`; // shown only when logged out
   const loginHref = pathname === "/login" ? "/login" : `/login?next=${encodeURIComponent(pathname + search)}`; // keeps e.g. the offers search
 
   useEffect(() => setOpen(false), [key]);
@@ -129,21 +194,19 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           {user ? (
             <div className="hidden items-center gap-2 sm:flex">
-              <Link to="/dashboard" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-50 px-3 text-sm font-medium text-brand-800 transition-colors hover:bg-brand-100">
-                <Icon name="LayoutDashboard" size={16} /> <span className="hidden xl:inline">{masked}</span><span className="xl:hidden">Dashboard</span>
-              </Link>
+              <AccountMenu label={masked} apps={applications.length} />
             </div>
           ) : (
-            <Link to={loginHref} className="hidden min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:border-brand-300 sm:inline-flex">
-              <Icon name="LogIn" size={16} /> Login
-            </Link>
+            <>
+              <Link to={loginHref} className="hidden min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:border-brand-300 sm:inline-flex">
+                <Icon name="LogIn" size={16} /> Login
+              </Link>
+              {/* Returning customers: log in, then land on their application status. */}
+              <Link to={appsHref} title="My Applications" className="btn-primary hidden min-h-11 px-5 text-sm whitespace-nowrap md:inline-flex lg:max-xl:px-3.5">
+                <Icon name="FileText" size={16} /> <span className="lg:max-xl:sr-only">My Applications</span>
+              </Link>
+            </>
           )}
-          <Link to={appsHref} title="My Applications" className="btn-primary hidden min-h-11 px-5 text-sm whitespace-nowrap md:inline-flex lg:max-xl:px-3.5">
-            <Icon name="FileText" size={16} /> <span className="lg:max-xl:sr-only">My Applications</span>
-            {user && applications.length > 0 && (
-              <span className="grid min-w-5 place-items-center rounded-full bg-white/20 px-1.5 text-xs font-bold tabular-nums">{applications.length}</span>
-            )}
-          </Link>
           <button
             className="inline-flex size-11 items-center justify-center rounded-xl text-ink hover:bg-brand-50 lg:hidden"
             aria-expanded={open}
@@ -191,6 +254,11 @@ export default function Navbar() {
               <Icon name="Search" size={16} /> Search Loan
             </Link>
           </div>
+          {user && (
+            <button onClick={logout} className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl font-medium text-red-700 hover:bg-red-50">
+              <Icon name="LogOut" size={16} /> Log out
+            </button>
+          )}
         </div>
       </div>
     </header>
