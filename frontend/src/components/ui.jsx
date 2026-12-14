@@ -7,6 +7,7 @@ import {
   LogIn, LogOut, ChevronDown, ChevronLeft, ChevronRight, SlidersHorizontal, ArrowUpDown, Pencil,
   Percent, Users, Landmark, Clock, Info, Smartphone, CircleCheck, TriangleAlert, Calculator, IdCard,
   ArrowLeft, Wallet, Heart, LayoutDashboard, History, FileText, Trash2, RotateCcw, Activity,
+  CodeXml, Palette, Target, Rocket, Lightbulb, Send,
   ExternalLink, UserRound, Laptop, IndianRupee, CalendarDays, Building, AtSign, KeyRound, ListFilter, Upload, LoaderCircle,
 } from "lucide-react";
 
@@ -18,6 +19,7 @@ const Icons = {
   LogIn, LogOut, ChevronDown, ChevronLeft, ChevronRight, SlidersHorizontal, ArrowUpDown, Pencil,
   Percent, Users, Landmark, Clock, Info, Smartphone, CircleCheck, TriangleAlert, Calculator, IdCard,
   ArrowLeft, Wallet, Heart, LayoutDashboard, History, FileText, Trash2, RotateCcw, Activity,
+  CodeXml, Palette, Target, Rocket, Lightbulb, Send,
   ExternalLink, UserRound, Laptop, IndianRupee, CalendarDays, Building, AtSign, KeyRound, ListFilter, Upload, LoaderCircle,
 };
 
@@ -102,13 +104,13 @@ export function SectionHeading({ eyebrow, title, sub, align = "left", dark = fal
         </p>
       )}
       <H
-        className={`${eyebrow ? "mt-4" : ""} text-4xl leading-[1.05] font-bold sm:text-5xl ${dark ? "text-white" : "text-ink"}`}
+        className={`${eyebrow ? "mt-2" : ""} text-3xl leading-[1.08] font-bold sm:text-4xl ${dark ? "text-white" : "text-ink"}`}
         data-reveal={r}
       >
         {title}
       </H>
       {sub && (
-        <p className={`mt-4 text-lg ${dark ? "text-brand-200" : "text-muted"}`} data-reveal={r}>
+        <p className={`mt-2 text-base ${dark ? "text-brand-200" : "text-muted"}`} data-reveal={r}>
           {sub}
         </p>
       )}
