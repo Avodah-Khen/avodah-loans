@@ -235,7 +235,7 @@ export default function Login() {
             {["Applied", "Documents", "Sanction", "Disbursal"].map((s, i) => (
               <div key={s}>
                 <span className={`track-step block h-1.5 rounded-full ${i < 3 ? "bg-success" : "bg-flame-400"}`} />
-                <span className="mt-1.5 block text-[11px] text-muted">{s}</span>
+                <span className="mt-1.5 block text-xs text-muted">{s}</span>
               </div>
             ))}
           </div>

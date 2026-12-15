@@ -242,15 +242,15 @@ export default function Navbar() {
           </ul>
           <div className="mt-4 grid grid-cols-2 gap-2">
             {user ? (
-              <Link to="/dashboard" className="btn-ghost border-line">
+              <Link to="/dashboard" className="btn-ghost border-line px-3 text-sm whitespace-nowrap">
                 <Icon name="LayoutDashboard" size={16} /> Dashboard
               </Link>
             ) : (
-              <Link to={loginHref} className="btn-ghost border-line">
+              <Link to={loginHref} className="btn-ghost border-line px-3 text-sm whitespace-nowrap">
                 <Icon name="LogIn" size={16} /> Login
               </Link>
             )}
-            <Link to="/search" className="btn-primary">
+            <Link to="/search" className="btn-primary px-3 text-sm whitespace-nowrap">
               <Icon name="Search" size={16} /> Search Loan
             </Link>
           </div>

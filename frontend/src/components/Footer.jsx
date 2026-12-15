@@ -69,7 +69,7 @@ export default function Footer() {
           </ul>
           <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Why AvodahLoans">
             {TRUST.map(([icon, t]) => (
-              <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-[11px] text-brand-100 ring-1 ring-white/10">
+              <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-xs text-brand-100 ring-1 ring-white/10">
                 <Icon name={icon} size={12} className="text-flame-400" /> {t}
               </li>
             ))}

@@ -53,8 +53,8 @@ function Gauge({ score }) {
         </g>
         <circle cx="130" cy="130" r="10" fill="var(--color-ink)" />
         <circle cx="130" cy="130" r="4" fill="white" />
-        <text x="22" y="148" fontSize="10" fill="var(--color-muted)">300</text>
-        <text x="220" y="148" fontSize="10" fill="var(--color-muted)">900</text>
+        <text x="22" y="148" fontSize="12" fill="var(--color-muted)">300</text>
+        <text x="220" y="148" fontSize="12" fill="var(--color-muted)">900</text>
       </svg>
       <figcaption className="-mt-2 text-center">
         <span ref={label} className="font-display text-5xl font-extrabold tabular-nums">{score}</span>

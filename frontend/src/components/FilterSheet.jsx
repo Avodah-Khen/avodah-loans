@@ -90,7 +90,7 @@ export function FilterPanel({ offers, value, onChange }) {
           className="emi-range mt-5 w-full"
           style={{ "--pct": `${(idx / (RATE_STOPS.length - 1)) * 100}%` }}
         />
-        <div className="mt-2 flex justify-between text-[11px] text-muted tabular-nums" aria-hidden="true">
+        <div className="mt-2 flex justify-between text-xs text-muted tabular-nums" aria-hidden="true">
           <span>7%</span><span>10%</span><span>13%</span><span>Any</span>
         </div>
       </Section>
@@ -132,7 +132,7 @@ export function FilterPanel({ offers, value, onChange }) {
                   <LenderLogo logo={l.logo} name={l.name} loading="lazy" className="h-7 w-10 shrink-0 rounded bg-white object-contain" />
                   <span className="min-w-0 leading-tight">
                     <span className="block text-sm font-semibold">{l.name}</span>
-                    {l.fullName && l.fullName !== l.name && <span className="mt-0.5 block text-[11px] text-muted">{l.fullName}</span>}
+                    {l.fullName && l.fullName !== l.name && <span className="mt-0.5 block text-xs text-muted">{l.fullName}</span>}
                   </span>
                 </span>
               </CheckRow>

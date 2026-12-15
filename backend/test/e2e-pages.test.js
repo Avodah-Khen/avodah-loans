@@ -776,15 +776,16 @@ await ctl("/api/restart");
 /* =========================== LAYOUTS =========================== */
 await ctl("/api/restart");
 {
-  const sizes = [["mobile", 375, 812], ["tablet", 768, 1024], ["desktop", 1440, 900]];
-  const pages = [["/", "Home"], ["/search?type=home&emp=salaried", "Search"], [`/offers?${OFFERS_Q}`, "Offers"], ["/dashboard", "Dashboard"], ["/lenders", "Lenders"], ["/lenders/sbi", "Lender Details"], ["/login", "Login"], ["/emi-calculator", "EMI Calculator"], ["/credit-score", "Credit Score"], ["/support", "Support"]];
+  const sizes = [["small mobile", 320, 640], ["mobile", 375, 812], ["tablet", 768, 1024], ["desktop", 1440, 900]];
+  const pages = [["/", "Home"], ["/search?type=home&emp=salaried", "Search"], [`/offers?${OFFERS_Q}`, "Offers"], ["/dashboard", "Dashboard"], ["/lenders", "Lenders"], ["/lenders/sbi", "Lender Details"], ["/login", "Login"], ["/emi-calculator", "EMI Calculator"], ["/credit-score", "Credit Score"], ["/support", "Support"],
+    ["/blog", "Blog"], ["/blog/how-emi-is-calculated", "Blog Article"], ["/careers", "Careers"], ["/about", "About"], ["/terms", "Terms"], ["/privacy", "Privacy"], ["/disclaimer", "Disclaimer"], ["/grievance", "Grievance"]];
   const auth = await newPage();
   await login(auth, { phone: "9876500012", name: "Layout Tester" });
   const storage = await auth.context().storageState();
   await auth.context().close();
   for (const [path, name] of pages) {
     const id = `V-${name.replace(/\s/g, "")}`;
-    await t(id, name, "Layout at 375 / 768 / 1440 px", "No sideways scrolling; content visible", async () => {
+    await t(id, name, "Layout at 320 / 375 / 768 / 1440 px", "No sideways scrolling; content visible", async () => {
       const problems = [];
       for (const [label, w, h] of sizes) {
         const ctx = await browser.newContext({ viewport: { width: w, height: h }, storageState: storage });
@@ -802,6 +803,32 @@ await ctl("/api/restart");
     });
   }
 }
+
+await ctl("/api/restart"); // the layout block above uses up the rate limit
+await t("V-TouchTargets", "Mobile", "Open sliders, sort, mobile menu and dashboard at 320 px", "Controls are at least 24 px to tap; menu buttons stay on one line", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 640 } });
+  const p = await ctx.newPage();
+  const problems = [];
+  const tooSmall = async (sel, label) => {
+    for (const b of await p.locator(sel).evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [Math.round(r.width), Math.round(r.height)])))
+      if (b[0] < 24 || b[1] < 24) problems.push(`${label} is ${b[0]}x${b[1]}`);
+  };
+  await p.goto(BASE + "/emi-calculator");
+  await p.locator("input.emi-range").first().waitFor();
+  await tooSmall("input.emi-range", "EMI slider");
+  await p.goto(BASE + `/offers?${OFFERS_Q}`);
+  await p.locator("li.offer-card").first().waitFor({ timeout: 20000 });
+  await tooSmall("label.chip select", "Sort select");
+  await p.goto(BASE + "/");
+  await p.getByRole("button", { name: /Open menu/ }).click();
+  const btn = p.locator("#mobile-menu").getByRole("link", { name: "Search Loan" });
+  await btn.waitFor();
+  // Distinct line tops of the link's own text: 1 means it did not wrap.
+  const lines = await btn.evaluate((e) => { const tops = new Set(); for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { const r = document.createRange(); r.selectNodeContents(n); for (const x of r.getClientRects()) if (x.width > 1) tops.add(Math.round(x.top)); } return tops.size; });
+  if (lines > 1) problems.push(`Menu 'Search Loan' wraps onto ${lines} lines`);
+  await ctx.close();
+  ok(!problems.length, problems.join("; "));
+});
 
 await t("V-Sticky", "Offers", "Scroll down the offers list (desktop)", "Navbar and summary bar stay pinned at the top", async () => {
   const p = await newPage();

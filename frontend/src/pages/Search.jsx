@@ -59,7 +59,7 @@ function Journey({ step, type, emp, onGo }) {
                   </span>
                   <span className="leading-tight">
                     {s.label}
-                    {s.id === "employment" && done && empLabel && <span className="block text-[11px] font-medium text-muted">{empLabel}</span>}
+                    {s.id === "employment" && done && empLabel && <span className="block text-xs font-medium text-muted">{empLabel}</span>}
                   </span>
                   {done && <Icon name="Pencil" size={12} className="text-brand-500" />}
                 </Tag>
