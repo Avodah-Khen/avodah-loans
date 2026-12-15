@@ -37,22 +37,30 @@ export function Accordion({ items, initial = 0, idPrefix = "faq" }) {
   );
 }
 
+/** "Still have questions?" card: beside the heading on desktop, after the questions on phones. */
+function HelpCard({ className }) {
+  return (
+    <div className={`rounded-2xl bg-brand-50 p-5 ${className}`}>
+      <p className="font-semibold">Still have questions?</p>
+      <p className="mt-1 text-sm text-muted">Our loan advisors are a call away — free of charge.</p>
+      <Link to="/support" className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-brand-700 underline-offset-4 hover:underline">
+        <Icon name="Headphones" size={16} /> Visit Support & Help
+      </Link>
+    </div>
+  );
+}
+
 export default function Faq() {
   return (
     <section id="faq" className="py-8 sm:py-10">
       <div className="container-x grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="lg:sticky lg:top-32 lg:self-start">
           <SectionHeading eyebrow="FAQ" title="Questions, answered." sub="Everything you need to know about eligibility, documents and approval." reveal={false} />
-          <div className="mt-6 rounded-2xl bg-brand-50 p-5">
-            <p className="font-semibold">Still have questions?</p>
-            <p className="mt-1 text-sm text-muted">Our loan advisors are a call away — free of charge.</p>
-            <Link to="/support" className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-brand-700 underline-offset-4 hover:underline">
-              <Icon name="Headphones" size={16} /> Visit Support & Help
-            </Link>
-          </div>
+          <HelpCard className="mt-6 hidden lg:block" />
         </div>
         <div>
           <Accordion items={FAQS.slice(0, 6)} />
+          <HelpCard className="mt-6 lg:hidden" />
         </div>
       </div>
     </section>
