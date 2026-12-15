@@ -144,7 +144,7 @@ export default function Lenders() {
                           </span>
                           <span className="min-w-0 leading-tight">
                             <h2 className="truncate font-sans text-base font-semibold tracking-normal text-ink">{l.name}</h2>
-                            <span className="mt-0.5 inline-block rounded bg-paper px-1.5 py-0.5 text-[11px] font-semibold text-muted ring-1 ring-line">{l.kind}</span>
+                            <span className="mt-0.5 inline-block rounded bg-paper px-1.5 py-0.5 text-xs font-semibold text-muted ring-1 ring-line">{l.kind}</span>
                           </span>
                         </span>
 

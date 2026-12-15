@@ -100,7 +100,7 @@ export default function Blog() {
                     <span className="flex flex-1 flex-col p-4">
                       <span className="flex items-center justify-between gap-2">
                         <span className={`grid size-10 place-items-center rounded-xl ${tint.icon}`}><Icon name={p.icon} size={20} /></span>
-                        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ${tint.tag}`}>{p.category}</span>
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${tint.tag}`}>{p.category}</span>
                       </span>
                       <h2 className="mt-3 text-base leading-snug font-bold group-hover:text-brand-700 sm:text-lg">{p.title}</h2>
                       <p className="mt-1 text-sm leading-relaxed text-muted">{p.excerpt}</p>
@@ -121,7 +121,7 @@ export default function Blog() {
                 <div className="relative flex items-center gap-3">
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/10 text-flame-400 ring-1 ring-white/15"><Icon name="Headphones" size={22} /></span>
                   <div>
-                    <p className="text-[11px] font-semibold tracking-widest text-flame-400 uppercase">Still have questions?</p>
+                    <p className="text-xs font-semibold tracking-widest text-flame-400 uppercase">Still have questions?</p>
                     <h2 className="text-lg leading-tight font-extrabold">Talk to a loan advisor</h2>
                   </div>
                 </div>

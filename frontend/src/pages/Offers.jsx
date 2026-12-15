@@ -63,7 +63,7 @@ function Stat({ label, children, note, accent }) {
     <div>
       <dt className="text-xs text-muted">{label}</dt>
       <dd className={`mt-0.5 font-display text-lg font-bold tabular-nums sm:text-xl ${accent ? "text-brand-700" : ""}`}>{children}</dd>
-      {note && <dd className="text-[11px] text-amber-800">{note}</dd>}
+      {note && <dd className="text-xs text-amber-800">{note}</dd>}
     </div>
   );
 }
@@ -90,11 +90,11 @@ function OfferCard({ o, best, saved, onSave, compared, onCompare, compareDisable
             </h3>
             {o.fullName && o.fullName !== o.name && <p className="mt-0.5 text-xs text-muted">{o.fullName}</p>}
             <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              <span className="rounded-md bg-paper px-1.5 py-0.5 text-[11px] font-semibold text-muted ring-1 ring-line">{o.kind}</span>
+              <span className="rounded-md bg-paper px-1.5 py-0.5 text-xs font-semibold text-muted ring-1 ring-line">{o.kind}</span>
               {o.eligible ? (
-                <span className="inline-flex items-center gap-1 rounded-md bg-green-50 px-1.5 py-0.5 text-[11px] font-semibold text-success ring-1 ring-green-200"><Icon name="CircleCheck" size={12} /> High approval chance</span>
+                <span className="inline-flex items-center gap-1 rounded-md bg-green-50 px-1.5 py-0.5 text-xs font-semibold text-success ring-1 ring-green-200"><Icon name="CircleCheck" size={12} /> High approval chance</span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200"><Icon name="TriangleAlert" size={12} /> EMI above 50% of income</span>
+                <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200"><Icon name="TriangleAlert" size={12} /> EMI above 50% of income</span>
               )}
             </p>
           </div>
@@ -331,7 +331,7 @@ export default function Offers() {
           <label className="chip relative pr-9">
             <Icon name="ArrowUpDown" size={16} />
             <span className="sr-only">Sort by</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value)} className="appearance-none bg-transparent font-medium outline-none">
+            <select value={sort} onChange={(e) => setSort(e.target.value)} className="appearance-none self-stretch bg-transparent font-medium outline-none">
               {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
             </select>
             <Icon name="ChevronDown" size={16} className="pointer-events-none absolute right-3" />

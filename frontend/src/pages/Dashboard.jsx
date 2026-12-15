@@ -132,7 +132,7 @@ function Comparisons({ list }) {
           Comparisons
           {list.length > 0 && <span className="rounded-full bg-brand-50 px-2 text-xs font-semibold text-brand-700 tabular-nums">{list.length}</span>}
         </h3>
-        <Link to="/search" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
+        <Link to="/search" className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
           New comparison <Icon name="ArrowRight" size={14} />
         </Link>
       </div>
@@ -297,7 +297,7 @@ function ApplicationCard({ a }) {
           return (
             <li key={s} className="text-center" aria-current={current ? "step" : undefined}>
               <span className={`block h-1.5 rounded-full ${done ? "bg-success" : current ? "bg-brand-500" : "bg-line"}`} />
-              <span className={`mt-2 block text-[11px] leading-tight sm:text-xs ${done ? "font-semibold text-success" : current ? "font-semibold text-ink" : "text-muted"}`}>
+              <span className={`mt-2 block text-xs leading-tight ${done ? "font-semibold text-success" : current ? "font-semibold text-ink" : "text-muted"}`}>
                 {done && <Icon name="Check" size={11} strokeWidth={3} className="mr-0.5 inline" />}{s}
               </span>
             </li>
@@ -917,7 +917,7 @@ export default function Dashboard() {
                     <div key={label} className="bg-white p-4">
                       <dt className="flex items-center gap-1.5 text-sm text-muted"><Icon name={icon} size={15} className="text-brand-500" />{label}</dt>
                       <dd className="mt-1 font-display text-2xl font-bold tabular-nums">
-                        {to ? <button onClick={() => go(to)} className="rounded-lg hover:text-brand-700">{value}</button> : value}
+                        {to ? <button onClick={() => go(to)} className="min-w-10 rounded-lg text-left hover:text-brand-700">{value}</button> : value}
                       </dd>
                     </div>
                   ))}
