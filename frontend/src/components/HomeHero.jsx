@@ -63,7 +63,17 @@ function SearchWidget({ typeId, setTypeId }) {
 
   return (
     <form onSubmit={submit} className="hero-search relative rounded-[28px] border border-white bg-white/90 p-3 shadow-[0_40px_80px_-40px_rgb(36_16_82/0.45)] backdrop-blur-xl sm:p-4">
-      <div role="tablist" aria-label="Loan type" className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+      {/* Phones & tablets: a dropdown; desktop: the row of tabs below. */}
+      <label className="flex items-center gap-3 rounded-2xl border border-line bg-white px-4 pt-2.5 pb-1 focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-100 lg:hidden">
+        <Icon name={type.icon} size={20} className="shrink-0 text-brand-600" />
+        <span className="grid flex-1 gap-1">
+          <span className="text-xs font-medium text-muted">Loan type</span>
+          <select value={typeId} onChange={(e) => setTypeId(e.target.value)} className="min-h-9 w-full bg-transparent text-base font-semibold outline-none">
+            {LOAN_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+          </select>
+        </span>
+      </label>
+      <div role="tablist" aria-label="Loan type" className="no-scrollbar -mx-1 hidden gap-1 overflow-x-auto px-1 pb-1 lg:flex">
         {LOAN_TYPES.map((t) => {
           const active = t.id === typeId;
           return (
@@ -77,7 +87,7 @@ function SearchWidget({ typeId, setTypeId }) {
                 active ? "bg-brand-700 text-white shadow-lg shadow-brand-700/30" : "text-ink hover:bg-brand-50"
               }`}
             >
-              <Icon name={t.icon} size={18} className={active ? "text-flame-400" : "text-brand-600"} />
+              <Icon name={t.icon} size={18} className={`shrink-0 ${active ? "text-flame-400" : "text-brand-600"}`} />
               {t.label}
             </button>
           );
@@ -135,7 +145,7 @@ function PhotoDeck({ typeId, onPick }) {
   }, [typeId]);
 
   return (
-    <div ref={wrap} className="absolute inset-0 [perspective:1600px]">
+    <div ref={wrap} className="absolute inset-0 [--fan:0.6] [perspective:1600px] sm:[--fan:1]">
       {/* Ambient glow in the active photo's colours (its own parallax layer) */}
       <div aria-hidden="true" className="deck-glow pointer-events-none absolute -inset-x-[20%] -inset-y-[10%] -z-10">
         {ORDER.map((id) => (
@@ -163,7 +173,7 @@ function PhotoDeck({ typeId, onPick }) {
               data-card={id}
               className="deck-card absolute top-1/2 left-1/2 aspect-[4/5] h-full max-w-[94%] [transition:transform_0.45s_cubic-bezier(0.16,1,0.3,1),opacity_0.3s_ease]"
               style={{
-                transform: `translate(-50%, -50%) translateX(${dir * f.x}%) rotate(${dir * f.r}deg) scale(${f.s})`,
+                transform: `translate(-50%, -50%) translateX(calc(${dir * f.x}% * var(--fan, 1))) rotate(${dir * f.r}deg) scale(${f.s})`,
                 zIndex: 20 - Math.abs(signed) * 4,
                 opacity: f.o,
               }}
@@ -191,7 +201,7 @@ function PhotoDeck({ typeId, onPick }) {
                   />
                   {/* Bottom shade for the caption; peeking cards are dimmed slightly */}
                   <span className={`absolute inset-0 transition-colors duration-300 ${front ? "bg-gradient-to-t from-brand-950/75 via-brand-950/10 via-35% to-transparent" : "bg-brand-950/20"}`} />
-                  <span className={`absolute inset-x-0 bottom-0 flex items-center gap-3 p-4 text-left text-white transition-opacity duration-300 ${front ? "opacity-100" : "opacity-0"}`}>
+                  <span className={`absolute inset-x-0 bottom-0 flex items-center gap-2 p-3 text-left sm:gap-3 sm:p-4 text-white transition-opacity duration-300 ${front ? "opacity-100" : "opacity-0"}`}>
                     <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/15 ring-1 ring-white/25 backdrop-blur-md"><Icon name={t.icon} size={18} /></span>
                     <span className="leading-tight">
                       <span className="block font-display text-base font-bold">{t.label}</span>
@@ -287,7 +297,8 @@ export default function HomeHero() {
             </div>
           </div>
 
-          <div className="relative h-[320px] sm:h-[380px] lg:h-[400px]">
+          {/* Phones: deck height follows the screen width so the whole fan (spread ≈ 1.25× height) fits on screen. */}
+          <div className="relative h-[min(320px,calc((100vw-24px)*0.75))] sm:h-[380px] lg:h-[400px]">
             <div className="deck-layer absolute inset-0">
               <PhotoDeck typeId={typeId} onPick={setTypeId} />
             </div>

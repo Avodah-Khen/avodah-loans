@@ -177,7 +177,7 @@ export default function Navbar() {
       <a href="#main" className="sr-only rounded-lg bg-white px-4 py-2 focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50">
         Skip to content
       </a>
-      <nav aria-label="Primary" className="container-x flex h-[72px] items-center justify-between gap-4">
+      <nav aria-label="Primary" className="container-x flex h-(--header-h) items-center justify-between gap-4">
         <Link to="/" aria-label="AvodahLoans home" className="shrink-0">
           <Logo className="h-8 sm:h-9" />
         </Link>
@@ -219,7 +219,7 @@ export default function Navbar() {
         </div>
       </nav>
 
-      <div id="mobile-menu" hidden={!open} className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-line bg-white lg:hidden" data-lenis-prevent>
+      <div id="mobile-menu" hidden={!open} className="max-h-[calc(100dvh-var(--header-h))] overflow-y-auto border-t border-line bg-white lg:hidden" data-lenis-prevent>
         <div className="container-x py-4">
           <p className="px-1 text-xs font-semibold tracking-widest text-muted uppercase">Loans</p>
           <ul className="mt-2 grid grid-cols-2 gap-2">

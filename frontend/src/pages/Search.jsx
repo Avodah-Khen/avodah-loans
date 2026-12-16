@@ -477,7 +477,7 @@ export default function Search() {
   };
 
   return (
-    <div ref={root} className="min-h-[calc(100dvh-72px)] bg-gradient-to-b from-brand-50 to-paper pb-12">
+    <div ref={root} className="min-h-[calc(100dvh-var(--header-h))] bg-gradient-to-b from-brand-50 to-paper pb-12">
       <div className="h-1 bg-brand-100">
         <div className="step-progress h-full origin-left bg-gradient-to-r from-brand-600 to-flame-500" style={{ transform: `scaleX(${(stepIndex + 1) / STEPS.length})` }} />
       </div>

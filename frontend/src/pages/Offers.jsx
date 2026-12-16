@@ -294,7 +294,7 @@ export default function Offers() {
   return (
     <div className="min-h-dvh bg-paper pb-32">
       {/* Summary bar */}
-      <div className="sticky top-[72px] z-30 border-b border-line bg-brand-50/95 backdrop-blur">
+      <div className="sticky top-(--header-h) z-30 border-b border-line bg-brand-50/95 backdrop-blur">
         <div className="container-x flex items-center justify-between gap-4 py-3">
           <dl className="no-scrollbar flex gap-6 overflow-x-auto text-sm">
             <div className="shrink-0"><dt className="text-xs text-muted">You need a loan of</dt><dd className="font-display text-lg font-bold">{formatShort(amount)}</dd></div>
