@@ -33,14 +33,15 @@ export default function Footer() {
 
       {/* CTA strip */}
       <div className="container-x relative pt-6">
-        <div className="flex flex-col gap-3 rounded-2xl bg-gradient-to-r from-brand-800 to-brand-700 px-5 py-4 ring-1 ring-white/10 sm:flex-row sm:items-center sm:justify-between">
+        {/* Stacked (text, then two equal buttons) until there's room for one row at lg. */}
+        <div className="flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-brand-800 to-brand-700 px-5 py-5 ring-1 ring-white/10 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
           <div>
             <p className="font-display text-lg font-extrabold sm:text-xl">Find your best loan in 2 minutes.</p>
-            <p className="mt-0.5 text-sm text-brand-100">Compare offers from {n ? `${n} ` : ""}banks & NBFCs — free, with no impact on your credit score.</p>
+            <p className="mt-1 text-sm text-brand-100">Compare offers from {n ? `${n} ` : ""}banks & NBFCs — free, with no impact on your credit score.</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link to="/search" className="btn-accent min-h-10 text-sm"><Icon name="Search" size={16} /> Search Loan</Link>
-            <Link to="/support" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold ring-1 ring-white/20 hover:bg-white/15">
+          <div className="flex flex-wrap gap-2 lg:shrink-0 lg:flex-nowrap">
+            <Link to="/search" className="btn-accent min-h-11 flex-1 text-sm whitespace-nowrap sm:flex-none"><Icon name="Search" size={16} /> Search Loan</Link>
+            <Link to="/support" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-white/10 px-5 text-sm font-semibold whitespace-nowrap ring-1 ring-white/20 hover:bg-white/15 sm:flex-none">
               <Icon name="Headphones" size={16} /> Talk to an advisor
             </Link>
           </div>
