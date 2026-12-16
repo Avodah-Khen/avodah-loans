@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
-import { NEEDS_CRM, captchaOn, startStack, within } from "./harness.js";
+import { NEEDS_CRM, apiFetch, captchaOn, startStack, within } from "./harness.js";
 
 const BACKEND = fileURLToPath(new URL("..", import.meta.url));
 const sha = (s) => createHash("sha256").update(s).digest("hex");
@@ -187,7 +187,7 @@ else {
   /* ---------- demo login off (the default) ---------- */
   const off = await startStack({ env: { OTP_DEMO: "" } });
   const call = (stack, method, path, body, token) =>
-    fetch(stack.apiUrl + path, { method, headers: { ...(body && { "Content-Type": "application/json" }), ...(token && { Authorization: `Bearer ${token}` }) }, body: body && JSON.stringify(body) })
+    apiFetch(stack.apiUrl + path, { method, headers: { ...(body && { "Content-Type": "application/json" }), ...(token && { Authorization: `Bearer ${token}` }) }, body: body && JSON.stringify(body) })
       .then(async (r) => ({ status: r.status, json: await r.json().catch(() => null), headers: r.headers }));
   const CAPTCHA = "XXXX.DUMMY.TOKEN.XXXX";
   try {

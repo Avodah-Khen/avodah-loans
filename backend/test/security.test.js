@@ -4,7 +4,7 @@
 // Checks listed in TODO demonstrate issues that are still open: they run and report as TODO until fixed.
 import { test } from "node:test";
 import http from "node:http";
-import { CAPTCHA, NEEDS_CRM, NEEDS_CRM_API, captchaOn, makeCheck, ok, startStack, wait, within } from "./harness.js";
+import { CAPTCHA, apiFetch, NEEDS_CRM, NEEDS_CRM_API, captchaOn, makeCheck, ok, startStack, wait, within } from "./harness.js";
 import { NEEDS_BROWSER, launchBrowser, startSite } from "./site.js";
 
 const TODO = {};
@@ -40,7 +40,7 @@ const t = makeCheck({ todo: TODO, skip: SKIP_IF_OFFLINE });
 async function api(method, path, { body, token, headers = {}, raw, base = WAPI } = {}) {
   const h = { ...headers }; if (token) h.Authorization = `Bearer ${token}`;
   let payload = raw; if (body !== undefined && raw === undefined) { h["Content-Type"] ??= "application/json"; payload = JSON.stringify(body); }
-  const t0 = Date.now(); const r = await fetch(base + path, { method, headers: h, body: payload }); const text = await r.text();
+  const t0 = Date.now(); const r = await apiFetch(base + path, { method, headers: h, body: payload }); const text = await r.text();
   let json = null; try { json = JSON.parse(text); } catch { /* not JSON: callers use the raw text */ }
   return { status: r.status, json, text, headers: r.headers, ms: Date.now() - t0 };
 }

@@ -34,6 +34,21 @@ const freePort = () =>
   });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const wait = sleep;
+
+/**
+ * fetch for API calls that may carry a captcha token. The API checks it with Cloudflare's test service over the
+ * internet; when that doesn't answer in time the API says 503 "Security check is unavailable" (nothing was saved).
+ * Retry that one answer up to twice, so a network hiccup doesn't fail a test. Every other response is returned as is.
+ */
+export async function apiFetch(url, init) {
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetch(url, init);
+    if (r.status !== 503 || attempt === 2) return r;
+    const body = await r.clone().json().catch(() => null);
+    if (!body?.error?.startsWith("Security check is unavailable")) return r;
+    await sleep(1000);
+  }
+}
 /** Waits for `p` at most `ms`: teardown must never hang a test file (a stuck close would block the whole run). */
 export const within = (p, ms = 5000) => Promise.race([Promise.resolve(p).catch(() => {}), sleep(ms)]);
 export const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
