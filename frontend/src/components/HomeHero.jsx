@@ -83,7 +83,7 @@ function SearchWidget({ typeId, setTypeId }) {
               role="tab"
               aria-selected={active}
               onClick={() => setTypeId(t.id)}
-              className={`flex min-h-12 shrink-0 items-center gap-2 rounded-2xl px-4 text-sm font-semibold transition-[background-color,color,box-shadow] duration-300 ${
+              className={`flex min-h-12 shrink-0 grow items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition-[background-color,color,box-shadow] duration-300 ${
                 active ? "bg-brand-700 text-white shadow-lg shadow-brand-700/30" : "text-ink hover:bg-brand-50"
               }`}
             >
