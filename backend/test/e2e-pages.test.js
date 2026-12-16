@@ -78,13 +78,16 @@ await sql("delete from users where role_id is null");
     await page.locator("form.hero-search").waitFor();
     ok((await page.title()).includes("AvodahLoans"), "Wrong title");
   });
-  await t("H02", "Home", "Switch hero loan type to Personal Loan", "Amount list changes to personal-loan amounts", async () => {
+  await t("H02", "Home", "Switch hero loan type to Personal Loan", "Amount field changes to the personal-loan default (₹5,00,000)", async () => {
     await page.locator("form.hero-search").getByRole("tab", { name: "Personal Loan" }).click();
-    const first = await page.locator("form.hero-search").getByLabel("Loan amount").locator("option").first().textContent();
-    ok(first.includes("1") && first.includes("L"), `First amount option is "${first}"`);
+    const field = page.locator("form.hero-search").getByLabel("Loan amount");
+    // The default is filled in one render after the switch: give it a moment, then check.
+    await page.waitForFunction((el) => el.value.replace(/\D/g, "") === "500000", await field.elementHandle(), { timeout: 3000 }).catch(() => {});
+    const amount = await field.inputValue();
+    ok(amount.replace(/\D/g, "") === "500000", `Amount field shows "${amount}"`);
   });
   await t("H03", "Home", "Hero 'Search Loan' with monthly income ₹50,000", "Goes to /search with type, amount, tenure, income=600000 and asks for employment", async () => {
-    await page.locator("form.hero-search input").fill("50000");
+    await page.locator("form.hero-search").getByLabel("Monthly income").fill("50000");
     await page.locator("form.hero-search").getByRole("button", { name: /Search Loan/ }).click();
     await page.waitForURL(/\/search\?/);
     const u = new URL(page.url());
