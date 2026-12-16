@@ -199,7 +199,7 @@ export default function Login() {
   if (user) return <Navigate to={next} replace />; // already logged in: go where they were headed (FSA-22)
 
   return (
-    <div ref={root} className="grid min-h-[calc(100dvh-72px)] lg:grid-cols-[1fr_1.1fr]">
+    <div ref={root} className="grid min-h-[calc(100dvh-var(--header-h))] lg:grid-cols-[1fr_1.1fr]">
       {/* Brand panel */}
       <div className="relative hidden overflow-hidden bg-brand-900 p-9 text-white lg:flex lg:flex-col lg:justify-between xl:p-12">
         <div className="grain-grid pointer-events-none absolute inset-0 opacity-40" />

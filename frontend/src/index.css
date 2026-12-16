@@ -203,3 +203,41 @@
     scroll-behavior: auto !important;
   }
 }
+
+:root {
+  --header-h: 72px;
+}
+
+/* Phones only (below Tailwind's sm breakpoint, so tablet and desktop are untouched): a denser layout.
+   Unlayered, so these beat the layered Tailwind utilities without !important. */
+@media (max-width: 639.98px) {
+  :root {
+    --header-h: 60px;
+  }
+  /* Tailwind text, spacing and gaps are rem-based: this shrinks them all by 12.5%.
+     A percentage (not px) keeps the reader's own browser text-size setting. */
+  html {
+    font-size: 87.5%;
+  }
+  body {
+    font-size: 14px;
+  }
+  .hero-title {
+    font-size: clamp(1.6rem, 7.4vw, 1.85rem); /* ≈22–26px */
+  }
+  .text-4xl {
+    font-size: 1.75rem; /* page titles ≈24px */
+  }
+  .text-3xl {
+    font-size: 1.45rem; /* section headings ≈20px */
+  }
+  .text-2xl {
+    font-size: 1.25rem;
+  }
+  .text-xl {
+    font-size: 1.1rem; /* card titles ≈15px */
+  }
+  .text-xs {
+    font-size: 0.8rem; /* keep small labels ≥11px */
+  }
+}
