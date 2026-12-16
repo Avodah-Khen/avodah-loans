@@ -55,6 +55,7 @@ function SearchWidget({ typeId, setTypeId }) {
     e.preventDefault();
     const monthly = Number(income.replace(/\D/g, ""));
     const q = new URLSearchParams({ type: typeId, amount, tenure });
+    if (!amount) q.delete("amount"); // left empty: the Search details step asks for it
     if (monthly) q.set("income", monthly * 12);
     navigate(`/search?${q}`);
   };
@@ -96,10 +97,17 @@ function SearchWidget({ typeId, setTypeId }) {
 
       <div ref={fields} className="mt-3 grid gap-3 md:grid-cols-[1fr_1fr_1fr_auto]">
         <label className="grid gap-1 rounded-2xl border border-line bg-white px-4 pt-2.5 pb-1 focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-100">
-          <span className="text-xs font-medium text-muted">Loan amount</span>
-          <select value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="min-h-9 bg-transparent text-base font-semibold outline-none">
-            {type.amounts.map((a) => <option key={a} value={a}>{formatShort(a)}</option>)}
-          </select>
+          <span className="flex justify-between gap-2 text-xs font-medium text-muted">
+            Loan amount <span>{formatShort(type.min)} – {formatShort(type.max)}</span>
+          </span>
+          {/* Typed, not picked; the range is checked on the Search details step. */}
+          <input
+            inputMode="numeric"
+            placeholder={"₹ " + inrFull.format(type.defaultAmount)}
+            value={amount ? "₹ " + inrFull.format(amount) : ""}
+            onChange={(e) => setAmount(Number(e.target.value.replace(/\D/g, "").slice(0, 10)))}
+            className="min-h-9 bg-transparent text-base font-semibold outline-none placeholder:font-normal placeholder:text-muted/70"
+          />
         </label>
         <label className="grid gap-1 rounded-2xl border border-line bg-white px-4 pt-2.5 pb-1 focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-100">
           <span className="text-xs font-medium text-muted">Tenure</span>

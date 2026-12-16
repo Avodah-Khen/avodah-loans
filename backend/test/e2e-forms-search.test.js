@@ -285,8 +285,8 @@ await ctl("/api/restart");
   await t("UF30", "Search", "Link with an unknown loan type (?type=bogus)", "Loan-type step (ask again), not a silent switch to Home Loan", async () => { await p.goto(BASE + "/search?type=bogus"); await p.getByRole("heading", { name: /What kind of loan/ }).waitFor({ timeout: 5000 }).catch(() => {}); ok(await p.getByRole("heading", { name: /What kind of loan/ }).count(), `Shows: "${(await p.locator("main h1").first().textContent()).trim()}"`); });
   await t("UF30b", "Search", "Link with a valid loan type (?type=car)", "Car loan kept; loan-type step skipped", async () => { await p.goto(BASE + "/search?type=car"); const picked = p.locator("[aria-label='Switch loan type'] button[aria-pressed='true']"); await picked.waitFor(); const asks = await p.getByRole("heading", { name: /What kind of loan/ }).count(); const label = (await picked.textContent()).trim(); ok(!asks && (await picked.count()) === 1 && /car/i.test(label) && /type=car/.test(p.url()), `asks type: ${asks}; picked "${label}"; ${p.url()}`); });
   await t("UF31", "Home › Hero search", "Income with letters; then empty income", "Digits only; no income in the URL when empty", async () => {
-    await p.goto(BASE); await p.locator("form.hero-search input").fill("5a0b000"); ok((await p.locator("form.hero-search input").inputValue()).replace(/\D/g, "") === "50000", "letters kept");
-    await p.locator("form.hero-search input").fill(""); await p.locator("form.hero-search").getByRole("button", { name: /Search Loan/ }).click(); await p.waitForURL(/\/search/); ok(!new URL(p.url()).searchParams.has("income"), p.url());
+    await p.goto(BASE); await p.locator("form.hero-search").getByLabel("Monthly income").fill("5a0b000"); ok((await p.locator("form.hero-search").getByLabel("Monthly income").inputValue()).replace(/\D/g, "") === "50000", "letters kept");
+    await p.locator("form.hero-search").getByLabel("Monthly income").fill(""); await p.locator("form.hero-search").getByRole("button", { name: /Search Loan/ }).click(); await p.waitForURL(/\/search/); ok(!new URL(p.url()).searchParams.has("income"), p.url());
   });
 
   /* Lenders search */
