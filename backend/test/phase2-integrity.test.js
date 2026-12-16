@@ -2,14 +2,14 @@
 import assert from "node:assert/strict";
 import net from "node:net";
 import { test } from "node:test";
-import { CAPTCHA, NEEDS_CRM, captchaOn, startStack, wait, within } from "./harness.js";
+import { CAPTCHA, apiFetch, NEEDS_CRM, captchaOn, startStack, wait, within } from "./harness.js";
 import { NEEDS_BROWSER, launchBrowser, startSite } from "./site.js";
 
 if (NEEDS_CRM) test("Phase 2 data-integrity tests", { skip: NEEDS_CRM }, () => {});
 else {
   const stack = await startStack();
   const call = (method, path, body, token) =>
-    fetch(stack.apiUrl + path, { method, headers: { ...(body && { "Content-Type": "application/json" }), ...(token && { Authorization: `Bearer ${token}` }) }, body: body && JSON.stringify(body) })
+    apiFetch(stack.apiUrl + path, { method, headers: { ...(body && { "Content-Type": "application/json" }), ...(token && { Authorization: `Bearer ${token}` }) }, body: body && JSON.stringify(body) })
       .then(async (r) => ({ status: r.status, json: await r.json().catch(() => null) }));
   const login = async (phone, name) => (await call("POST", "/auth/verify", { phone, otp: "000000", ...(name !== undefined && { name }) })).json;
   /** Sends a POST and hangs up right away, without waiting for the answer (the server still handles it). */
